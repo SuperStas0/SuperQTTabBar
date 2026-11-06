@@ -38,9 +38,9 @@ namespace QTTabBarLib
 					{
 						try
 						{
-							FileRenamer <>4__this = this;
+							FileRenamer __4__this = this;
 							int num = this.FindID + 1;
-							<>4__this.FindID = num;
+							__4__this.FindID = num;
 							int num2 = num;
 							List<FileRenameTargetInfo> list = new List<FileRenameTargetInfo>();
 							int num3 = 0;
@@ -116,9 +116,9 @@ namespace QTTabBarLib
 					{
 						try
 						{
-							FileRenamer <>4__this = this;
+							FileRenamer __4__this = this;
 							int num = this.FindID + 1;
-							<>4__this.FindID = num;
+							__4__this.FindID = num;
 							int num2 = num;
 							List<FileRenameTargetInfo> list = new List<FileRenameTargetInfo>();
 							List<FileRenameTargetInfo> list2 = new List<FileRenameTargetInfo>();

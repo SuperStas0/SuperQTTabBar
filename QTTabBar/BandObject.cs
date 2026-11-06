@@ -531,14 +531,14 @@ namespace QTTabBarLib
 		{
 			this.Dpi = dpiNew;
 			Action<Control> act = null;
-			Action<Control> <>9__1;
+			Action<Control> __9__1;
 			act = delegate(Control control)
 			{
 				IEnumerable<Control> enumerable = control.Controls.Cast<Control>();
 				Action<Control> action;
-				if ((action = <>9__1) == null)
+				if ((action = __9__1) == null)
 				{
-					action = (<>9__1 = delegate(Control c)
+					action = (__9__1 = delegate(Control c)
 					{
 						IDpiAwareObject dpiAwareObject = c as IDpiAwareObject;
 						if (dpiAwareObject != null)

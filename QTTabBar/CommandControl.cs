@@ -895,16 +895,16 @@ namespace QTTabBarLib
 
 		public void NotifyShellChange(ShellNotifyInfo sni, bool fPrimaryInProcess)
 		{
-			CommandControl.<>c__DisplayClass87_0 CS$<>8__locals1 = new CommandControl.<>c__DisplayClass87_0();
-			CS$<>8__locals1.<>4__this = this;
-			CS$<>8__locals1.sni = sni;
-			CS$<>8__locals1.lstAffectedItems = new List<Tuple<ToolStripItem, CommandButtonInfo>>();
-			CS$<>8__locals1.fAnyChange = false;
-			CS$<>8__locals1.shellEvent = (SHCNE)CS$<>8__locals1.sni.lEvent;
-			CS$<>8__locals1.search = null;
-			CommandControl.<>c__DisplayClass87_1 CS$<>8__locals2 = new CommandControl.<>c__DisplayClass87_1();
-			CS$<>8__locals2.CS$<>8__locals1 = CS$<>8__locals1;
-			SHCNE shellEvent = CS$<>8__locals2.CS$<>8__locals1.shellEvent;
+			CommandControl.__c__DisplayClass87_0 CS___8__locals1 = new CommandControl.__c__DisplayClass87_0();
+			CS___8__locals1.__4__this = this;
+			CS___8__locals1.sni = sni;
+			CS___8__locals1.lstAffectedItems = new List<Tuple<ToolStripItem, CommandButtonInfo>>();
+			CS___8__locals1.fAnyChange = false;
+			CS___8__locals1.shellEvent = (SHCNE)CS___8__locals1.sni.lEvent;
+			CS___8__locals1.search = null;
+			CommandControl.__c__DisplayClass87_1 CS___8__locals2 = new CommandControl.__c__DisplayClass87_1();
+			CS___8__locals2.CS___8__locals1 = CS___8__locals1;
+			SHCNE shellEvent = CS___8__locals2.CS___8__locals1.shellEvent;
 			IShellFolder shellFolder;
 			if (shellEvent <= SHCNE.MEDIAREMOVED)
 			{
@@ -947,16 +947,16 @@ namespace QTTabBarLib
 					PInvoke.SHGetDesktopFolder(out shellFolder);
 					try
 					{
-						CS$<>8__locals2.CS$<>8__locals1.search = delegate(ToolStripItem tsi)
+						CS___8__locals2.CS___8__locals1.search = delegate(ToolStripItem tsi)
 						{
 							ICommandButton commandButton = tsi as ICommandButton;
 							if (commandButton != null && commandButton.ButtonInfo != null)
 							{
 								if (commandButton.ButtonInfo.Type == CommandType.File && !commandButton.ButtonInfo.IsSlow)
 								{
-									using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS$<>8__locals2.CS$<>8__locals1.<>4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
+									using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS___8__locals2.CS___8__locals1.__4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
 									{
-										if (shellItem.Available && ShellMethods.CompareIDs(CS$<>8__locals2.CS$<>8__locals1.sni.pidl1, shellItem.PIDL, shellFolder))
+										if (shellItem.Available && ShellMethods.CompareIDs(CS___8__locals2.CS___8__locals1.sni.pidl1, shellItem.PIDL, shellFolder))
 										{
 											if (shellItem.HasPath && !PathString.IsNetwork(shellItem.Path))
 											{
@@ -965,11 +965,11 @@ namespace QTTabBarLib
 													if (shellItem2.Available && !ShellMethods.IsIDLNullOrEmpty(commandButton.ButtonInfo.IDL))
 													{
 														commandButton.ButtonInfo.IDL = shellItem2.IDL;
-														CS$<>8__locals2.CS$<>8__locals1.fAnyChange = true;
+														CS___8__locals2.CS___8__locals1.fAnyChange = true;
 													}
 												}
 											}
-											tsi.Image = CommandControl.commandBarImageCache.CreateImageForInfo(commandButton.ButtonInfo, CS$<>8__locals2.CS$<>8__locals1.<>4__this.IconSize, CS$<>8__locals2.CS$<>8__locals1.<>4__this.ImageTrash, true);
+											tsi.Image = CommandControl.commandBarImageCache.CreateImageForInfo(commandButton.ButtonInfo, CS___8__locals2.CS___8__locals1.__4__this.IconSize, CS___8__locals2.CS___8__locals1.__4__this.ImageTrash, true);
 										}
 									}
 								}
@@ -979,7 +979,7 @@ namespace QTTabBarLib
 									foreach (object obj9 in toolStripDropDownItem.DropDownItems)
 									{
 										ToolStripItem obj10 = (ToolStripItem)obj9;
-										CS$<>8__locals2.CS$<>8__locals1.search(obj10);
+										CS___8__locals2.CS___8__locals1.search(obj10);
 									}
 								}
 							}
@@ -987,9 +987,9 @@ namespace QTTabBarLib
 						foreach (object obj in this.toolStrip.Items)
 						{
 							ToolStripItem obj2 = (ToolStripItem)obj;
-							CS$<>8__locals2.CS$<>8__locals1.search(obj2);
+							CS___8__locals2.CS___8__locals1.search(obj2);
 						}
-						if (CS$<>8__locals2.CS$<>8__locals1.fAnyChange && fPrimaryInProcess)
+						if (CS___8__locals2.CS___8__locals1.fAnyChange && fPrimaryInProcess)
 						{
 							QCommandBar.SaveSettings(CommandBarSyncGenres.Items, this.BarType);
 						}
@@ -1011,18 +1011,18 @@ namespace QTTabBarLib
 			}
 			else
 			{
-				CS$<>8__locals2.CS$<>8__locals1.search = delegate(ToolStripItem tsi)
+				CS___8__locals2.CS___8__locals1.search = delegate(ToolStripItem tsi)
 				{
 					ICommandButton commandButton = tsi as ICommandButton;
 					if (commandButton != null && commandButton.ButtonInfo != null)
 					{
 						if (commandButton.ButtonInfo.Type == CommandType.File && !commandButton.ButtonInfo.IsSlow)
 						{
-							using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS$<>8__locals2.CS$<>8__locals1.<>4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
+							using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS___8__locals2.CS___8__locals1.__4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
 							{
-								if (PInvoke.ILIsParent(CS$<>8__locals2.CS$<>8__locals1.sni.pidl1, shellItem.PIDL, false) && (!shellItem.HasPath || !PathString.IsNetwork(shellItem.Path)) && !shellItem.Validate())
+								if (PInvoke.ILIsParent(CS___8__locals2.CS___8__locals1.sni.pidl1, shellItem.PIDL, false) && (!shellItem.HasPath || !PathString.IsNetwork(shellItem.Path)) && !shellItem.Validate())
 								{
-									CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
+									CS___8__locals2.CS___8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
 								}
 							}
 						}
@@ -1032,7 +1032,7 @@ namespace QTTabBarLib
 							foreach (object obj9 in toolStripDropDownItem.DropDownItems)
 							{
 								ToolStripItem obj10 = (ToolStripItem)obj9;
-								CS$<>8__locals2.CS$<>8__locals1.search(obj10);
+								CS___8__locals2.CS___8__locals1.search(obj10);
 							}
 						}
 					}
@@ -1040,29 +1040,29 @@ namespace QTTabBarLib
 				foreach (object obj3 in this.toolStrip.Items)
 				{
 					ToolStripItem obj4 = (ToolStripItem)obj3;
-					CS$<>8__locals2.CS$<>8__locals1.search(obj4);
+					CS___8__locals2.CS___8__locals1.search(obj4);
 				}
-				if (CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Count > 0)
+				if (CS___8__locals2.CS___8__locals1.lstAffectedItems.Count > 0)
 				{
-					this.RefreshItemsOnNotifyShellChange(CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems, CS$<>8__locals2.CS$<>8__locals1.sni);
+					this.RefreshItemsOnNotifyShellChange(CS___8__locals2.CS___8__locals1.lstAffectedItems, CS___8__locals2.CS___8__locals1.sni);
 					return;
 				}
 				return;
 			}
-			CS$<>8__locals2.path = ShellMethods.GetPath(CS$<>8__locals2.CS$<>8__locals1.sni.pidl1);
-			CS$<>8__locals2.CS$<>8__locals1.search = delegate(ToolStripItem tsi)
+			CS___8__locals2.path = ShellMethods.GetPath(CS___8__locals2.CS___8__locals1.sni.pidl1);
+			CS___8__locals2.CS___8__locals1.search = delegate(ToolStripItem tsi)
 			{
 				ICommandButton commandButton = tsi as ICommandButton;
 				if (commandButton != null && commandButton.ButtonInfo != null)
 				{
 					if (commandButton.ButtonInfo.Type == CommandType.File && !commandButton.ButtonInfo.IsSlow)
 					{
-						using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS$<>8__locals2.CS$<>8__locals1.<>4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
+						using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS___8__locals2.CS___8__locals1.__4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
 						{
-							bool fImmediate = CS$<>8__locals2.CS$<>8__locals1.shellEvent == SHCNE.MKDIR || CS$<>8__locals2.CS$<>8__locals1.shellEvent == SHCNE.CREATE;
-							if ((shellItem.HasPath && string.Equals(CS$<>8__locals2.path, shellItem.Path, StringComparison.OrdinalIgnoreCase)) || PInvoke.ILIsParent(CS$<>8__locals2.CS$<>8__locals1.sni.pidl1, shellItem.PIDL, fImmediate))
+							bool fImmediate = CS___8__locals2.CS___8__locals1.shellEvent == SHCNE.MKDIR || CS___8__locals2.CS___8__locals1.shellEvent == SHCNE.CREATE;
+							if ((shellItem.HasPath && string.Equals(CS___8__locals2.path, shellItem.Path, StringComparison.OrdinalIgnoreCase)) || PInvoke.ILIsParent(CS___8__locals2.CS___8__locals1.sni.pidl1, shellItem.PIDL, fImmediate))
 							{
-								CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
+								CS___8__locals2.CS___8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
 							}
 						}
 					}
@@ -1072,7 +1072,7 @@ namespace QTTabBarLib
 						foreach (object obj9 in toolStripDropDownItem.DropDownItems)
 						{
 							ToolStripItem obj10 = (ToolStripItem)obj9;
-							CS$<>8__locals2.CS$<>8__locals1.search(obj10);
+							CS___8__locals2.CS___8__locals1.search(obj10);
 						}
 					}
 				}
@@ -1080,11 +1080,11 @@ namespace QTTabBarLib
 			foreach (object obj5 in this.toolStrip.Items)
 			{
 				ToolStripItem obj6 = (ToolStripItem)obj5;
-				CS$<>8__locals2.CS$<>8__locals1.search(obj6);
+				CS___8__locals2.CS___8__locals1.search(obj6);
 			}
-			if (CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Count > 0)
+			if (CS___8__locals2.CS___8__locals1.lstAffectedItems.Count > 0)
 			{
-				this.RefreshItemsOnNotifyShellChange(CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems, CS$<>8__locals2.CS$<>8__locals1.sni);
+				this.RefreshItemsOnNotifyShellChange(CS___8__locals2.CS___8__locals1.lstAffectedItems, CS___8__locals2.CS___8__locals1.sni);
 				return;
 			}
 			return;
@@ -1092,28 +1092,28 @@ namespace QTTabBarLib
 			shellFolder = null;
 			try
 			{
-				if (CS$<>8__locals2.CS$<>8__locals1.sni.pidl2 != IntPtr.Zero && PInvoke.SHGetDesktopFolder(out shellFolder) == 0)
+				if (CS___8__locals2.CS___8__locals1.sni.pidl2 != IntPtr.Zero && PInvoke.SHGetDesktopFolder(out shellFolder) == 0)
 				{
-					CS$<>8__locals2.CS$<>8__locals1.search = delegate(ToolStripItem tsi)
+					CS___8__locals2.CS___8__locals1.search = delegate(ToolStripItem tsi)
 					{
 						ICommandButton commandButton = tsi as ICommandButton;
 						if (commandButton != null && commandButton.ButtonInfo != null)
 						{
 							if (commandButton.ButtonInfo.Type == CommandType.File && !commandButton.ButtonInfo.IsSlow)
 							{
-								using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS$<>8__locals2.CS$<>8__locals1.<>4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
+								using (ShellItem shellItem = commandButton.ButtonInfo.CreateShellItem(CS___8__locals2.CS___8__locals1.__4__this.hwndExplorer, ResolveOption.Silent, 200, true, false))
 								{
-									if (shellItem.Available && ShellMethods.CompareIDs(CS$<>8__locals2.CS$<>8__locals1.sni.pidl1, shellItem.PIDL, shellFolder))
+									if (shellItem.Available && ShellMethods.CompareIDs(CS___8__locals2.CS___8__locals1.sni.pidl1, shellItem.PIDL, shellFolder))
 									{
 										if (!ShellMethods.IsIDLNullOrEmpty(commandButton.ButtonInfo.IDL))
 										{
-											commandButton.ButtonInfo.IDL = ShellMethods.GetIDLData(CS$<>8__locals2.CS$<>8__locals1.sni.pidl2);
+											commandButton.ButtonInfo.IDL = ShellMethods.GetIDLData(CS___8__locals2.CS___8__locals1.sni.pidl2);
 										}
 										else
 										{
-											commandButton.ButtonInfo.Path = ShellMethods.GetDisplayName(shellFolder, CS$<>8__locals2.CS$<>8__locals1.sni.pidl2, false);
+											commandButton.ButtonInfo.Path = ShellMethods.GetDisplayName(shellFolder, CS___8__locals2.CS___8__locals1.sni.pidl2, false);
 										}
-										CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
+										CS___8__locals2.CS___8__locals1.lstAffectedItems.Add(Tuple.Create<ToolStripItem, CommandButtonInfo>(tsi, commandButton.ButtonInfo));
 									}
 								}
 							}
@@ -1123,7 +1123,7 @@ namespace QTTabBarLib
 								foreach (object obj9 in toolStripDropDownItem.DropDownItems)
 								{
 									ToolStripItem obj10 = (ToolStripItem)obj9;
-									CS$<>8__locals2.CS$<>8__locals1.search(obj10);
+									CS___8__locals2.CS___8__locals1.search(obj10);
 								}
 							}
 						}
@@ -1131,7 +1131,7 @@ namespace QTTabBarLib
 					foreach (object obj7 in this.toolStrip.Items)
 					{
 						ToolStripItem obj8 = (ToolStripItem)obj7;
-						CS$<>8__locals2.CS$<>8__locals1.search(obj8);
+						CS___8__locals2.CS___8__locals1.search(obj8);
 					}
 				}
 			}
@@ -1142,9 +1142,9 @@ namespace QTTabBarLib
 					Marshal.ReleaseComObject(shellFolder);
 				}
 			}
-			if (CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems.Count > 0)
+			if (CS___8__locals2.CS___8__locals1.lstAffectedItems.Count > 0)
 			{
-				this.RefreshItemsOnNotifyShellChange(CS$<>8__locals2.CS$<>8__locals1.lstAffectedItems, CS$<>8__locals2.CS$<>8__locals1.sni);
+				this.RefreshItemsOnNotifyShellChange(CS___8__locals2.CS___8__locals1.lstAffectedItems, CS___8__locals2.CS___8__locals1.sni);
 				if (fPrimaryInProcess)
 				{
 					QCommandBar.SaveSettings(CommandBarSyncGenres.Items, this.BarType);

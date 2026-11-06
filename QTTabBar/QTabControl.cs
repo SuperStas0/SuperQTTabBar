@@ -382,6 +382,11 @@ namespace QTTabBarLib
 
 		protected override void OnMouseDown(MouseEventArgs e)
 		{
+		if (e.Button == MouseButtons.Left && Control.ModifierKeys == (Keys.Shift | Keys.Control) && this.GetTabMouseOn() == null && (!this.PlusButton || !this.HitTestOnPlustButton(e.Location)))
+		{
+			TabColorRulesForm.ShowEditor(this);
+			return;
+		}
 			int num;
 			QTabItem tabMouseOn = this.GetTabMouseOn(out num);
 			bool fSelected = num == this.indexSelected;
@@ -2130,6 +2135,14 @@ namespace QTTabBarLib
 				Graphic.DrawGroupColor(g, rectangleF.Round(), flag, qtabItem.Group.Color, false, this.fForceClassic, base.Scaling);
 				flag3 = (Config.Get(Scts.TabGroupColor) < 2);
 			}
+		else
+		{
+			int color = TabColorRules.GetColor(qtabItem.CurrentPath);
+			if (color != -1)
+			{
+				Graphic.DrawGroupColor(g, rectangleF.Round(), flag, color, false, this.fForceClassic, base.Scaling);
+			}
+		}
 			if (this.fNowAnimating && index == this.noDrawButBackgroundIndexWhileAnimation)
 			{
 				return;

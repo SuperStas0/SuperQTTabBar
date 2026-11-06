@@ -3351,7 +3351,7 @@ namespace QTTabBarLib
 			Dictionary<Control, AnchorStyles> dic = new Dictionary<Control, AnchorStyles>();
 			List<Control> labledControls = new List<Control>();
 			Action<Control> unAnchor = null;
-			Action<Control> <>9__3;
+			Action<Control> __9__3;
 			unAnchor = delegate(Control c)
 			{
 				IDpiAwareObject dpiAwareObject = c as IDpiAwareObject;
@@ -3380,9 +3380,9 @@ namespace QTTabBarLib
 				}
 				IEnumerable<Control> enumerable = c.Controls.Cast<Control>();
 				Action<Control> action;
-				if ((action = <>9__3) == null)
+				if ((action = __9__3) == null)
 				{
-					action = (<>9__3 = delegate(Control cc)
+					action = (__9__3 = delegate(Control cc)
 					{
 						unAnchor(cc);
 					});

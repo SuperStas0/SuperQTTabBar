@@ -4283,8 +4283,12 @@ namespace QTTabBarLib
 						BarCommand.MoveToTab,
 						BarCommand.CreateLinkInTab
 					});
-					DragDropEffects[] array = new DragDropEffects[3];
-					RuntimeHelpers.InitializeArray(array, fieldof(<PrivateImplementationDetails>.B6599D21CE74F24FA42D57991D6B0D0C5770322C90AF734EEB36A37F74090137).FieldHandle);
+					DragDropEffects[] array = new DragDropEffects[]
+					{
+						DragDropEffects.Copy,
+						DragDropEffects.Move,
+						DragDropEffects.Link
+					};
 					DragDropEffects effect = valueSelector.Select<DragDropEffects>(array);
 					if (info.Int == 65537)
 					{

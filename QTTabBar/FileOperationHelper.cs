@@ -209,14 +209,14 @@ namespace QTTabBarLib
 					fileOperation.SetOperationFlags(FileRenamer.MakeOperationFlags(collision));
 					fileOperation.Advise(progressSink, out dwCookie);
 					int num = 0;
-					foreach (var <>f__AnonymousType in enumerable)
+					foreach (var __f__AnonymousType in enumerable)
 					{
-						if (<>f__AnonymousType != null && PathString.IsValidFileName(<>f__AnonymousType.Name))
+						if (__f__AnonymousType != null && PathString.IsValidFileName(__f__AnonymousType.Name))
 						{
-							ShellItem shellItem = new ShellItem(<>f__AnonymousType.Path);
+							ShellItem shellItem = new ShellItem(__f__AnonymousType.Path);
 							list.Add(shellItem);
 							IShellItem comObject = shellItem.ComObject;
-							if (comObject != null && MCR.SUCCEEDED(fileOperation.RenameItem(comObject, <>f__AnonymousType.Name, null)))
+							if (comObject != null && MCR.SUCCEEDED(fileOperation.RenameItem(comObject, __f__AnonymousType.Name, null)))
 							{
 								num++;
 								continue;

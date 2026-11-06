@@ -6664,14 +6664,14 @@ namespace QTTabBarLib
 				else
 				{
 					bool flag2 = false;
-					Func<QTabItem, bool> <>9__10;
+					Func<QTabItem, bool> __9__10;
 					foreach (TabBarBase tabBarBase in this.Toolbars.TabBars)
 					{
 						IEnumerable<QTabItem> items = tabBarBase.TabManager.Items;
 						Func<QTabItem, bool> predicate;
-						if ((predicate = <>9__10) == null)
+						if ((predicate = __9__10) == null)
 						{
-							predicate = (<>9__10 = ((QTabItem t) => t.ID == info.Int));
+							predicate = (__9__10 = ((QTabItem t) => t.ID == info.Int));
 						}
 						if (items.FirstOrDefault(predicate) != null)
 						{
@@ -6696,14 +6696,14 @@ namespace QTTabBarLib
 				return true;
 			case BarCommand.ActivateTabByID:
 			{
-				Func<QTabItem, bool> <>9__8;
+				Func<QTabItem, bool> __9__8;
 				foreach (TabBarBase tabBarBase2 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items2 = tabBarBase2.TabManager.Items;
 					Func<QTabItem, bool> predicate2;
-					if ((predicate2 = <>9__8) == null)
+					if ((predicate2 = __9__8) == null)
 					{
-						predicate2 = (<>9__8 = ((QTabItem t) => t.ID == info.Int));
+						predicate2 = (__9__8 = ((QTabItem t) => t.ID == info.Int));
 					}
 					QTabItem qtabItem = items2.FirstOrDefault(predicate2);
 					if (qtabItem != null)
@@ -7091,14 +7091,14 @@ namespace QTTabBarLib
 						return true;
 					}
 				}
-				Func<QTabItem, bool> <>9__5;
+				Func<QTabItem, bool> __9__5;
 				foreach (TabBarBase tabBarBase3 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items3 = tabBarBase3.TabManager.Items;
 					Func<QTabItem, bool> predicate3;
-					if ((predicate3 = <>9__5) == null)
+					if ((predicate3 = __9__5) == null)
 					{
-						predicate3 = (<>9__5 = ((QTabItem t) => t.ID == info.Int));
+						predicate3 = (__9__5 = ((QTabItem t) => t.ID == info.Int));
 					}
 					QTabItem qtabItem2 = items3.FirstOrDefault(predicate3);
 					if (qtabItem2 != null)
@@ -7204,14 +7204,14 @@ namespace QTTabBarLib
 			case BarCommand.ClipboardAllTabPathsUNC:
 				if (info.TargetView == TargetView.None)
 				{
-					Func<QTabItem, string> <>9__12;
+					Func<QTabItem, string> __9__12;
 					ShellMethods.SetStringClipboard(this.Toolbars.TabBars.SelectMany(delegate(TabBarBase tabBar)
 					{
 						IEnumerable<QTabItem> items8 = tabBar.TabManager.Items;
 						Func<QTabItem, string> selector;
-						if ((selector = <>9__12) == null)
+						if ((selector = __9__12) == null)
 						{
-							selector = (<>9__12 = delegate(QTabItem tab)
+							selector = (__9__12 = delegate(QTabItem tab)
 							{
 								if (info.Command != BarCommand.ClipboardAllTabPathsUNC)
 								{
@@ -7396,14 +7396,14 @@ namespace QTTabBarLib
 					}
 					info.Int = focusedTabBar2.TabManager.ActiveTab.ID;
 				}
-				Func<QTabItem, bool> <>9__9;
+				Func<QTabItem, bool> __9__9;
 				foreach (TabBarBase tabBarBase4 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items4 = tabBarBase4.TabManager.Items;
 					Func<QTabItem, bool> predicate4;
-					if ((predicate4 = <>9__9) == null)
+					if ((predicate4 = __9__9) == null)
 					{
-						predicate4 = (<>9__9 = ((QTabItem t) => t.ID == info.Int));
+						predicate4 = (__9__9 = ((QTabItem t) => t.ID == info.Int));
 					}
 					QTabItem qtabItem3 = items4.FirstOrDefault(predicate4);
 					if (qtabItem3 != null)
@@ -7877,14 +7877,14 @@ namespace QTTabBarLib
 					{
 						QTabItem qtabItem4 = null;
 						TabBarBase tabBarBase5 = null;
-						Func<QTabItem, bool> <>9__7;
+						Func<QTabItem, bool> __9__7;
 						foreach (TabBarBase tabBarBase6 in this.Toolbars.TabBars)
 						{
 							IEnumerable<QTabItem> items5 = tabBarBase6.TabManager.Items;
 							Func<QTabItem, bool> predicate5;
-							if ((predicate5 = <>9__7) == null)
+							if ((predicate5 = __9__7) == null)
 							{
-								predicate5 = (<>9__7 = ((QTabItem t) => t.ID == info.Int));
+								predicate5 = (__9__7 = ((QTabItem t) => t.ID == info.Int));
 							}
 							qtabItem4 = items5.FirstOrDefault(predicate5);
 							if (qtabItem4 != null)
@@ -7979,14 +7979,14 @@ namespace QTTabBarLib
 				}
 				else
 				{
-					Func<QTabItem, bool> <>9__6;
+					Func<QTabItem, bool> __9__6;
 					foreach (TabBarBase tabBarBase7 in this.Toolbars.TabBars)
 					{
 						IEnumerable<QTabItem> items6 = tabBarBase7.TabManager.Items;
 						Func<QTabItem, bool> predicate6;
-						if ((predicate6 = <>9__6) == null)
+						if ((predicate6 = __9__6) == null)
 						{
-							predicate6 = (<>9__6 = ((QTabItem tab) => tab.ID == info.Int));
+							predicate6 = (__9__6 = ((QTabItem tab) => tab.ID == info.Int));
 						}
 						if (items6.Any(predicate6))
 						{
@@ -8073,14 +8073,14 @@ namespace QTTabBarLib
 				return true;
 			}
 			bool flag8 = false;
-			Func<QTabItem, bool> <>9__13;
+			Func<QTabItem, bool> __9__13;
 			foreach (TabBarBase tabBarBase8 in this.Toolbars.TabBars)
 			{
 				IEnumerable<QTabItem> items7 = tabBarBase8.TabManager.Items;
 				Func<QTabItem, bool> predicate7;
-				if ((predicate7 = <>9__13) == null)
+				if ((predicate7 = __9__13) == null)
 				{
-					predicate7 = (<>9__13 = ((QTabItem t) => t.ID == info.Int));
+					predicate7 = (__9__13 = ((QTabItem t) => t.ID == info.Int));
 				}
 				if (items7.FirstOrDefault(predicate7) != null)
 				{
@@ -8174,27 +8174,27 @@ namespace QTTabBarLib
 			{
 				return this.View.GetSelectionIDL(true);
 			}
-			ExplorerManager.<>c__DisplayClass221_1 CS$<>8__locals2 = new ExplorerManager.<>c__DisplayClass221_1();
-			CS$<>8__locals2.tab = null;
+			ExplorerManager.__c__DisplayClass221_1 CS___8__locals2 = new ExplorerManager.__c__DisplayClass221_1();
+			CS___8__locals2.tab = null;
 			TabBarBase tabBarBase = null;
-			Func<QTabItem, bool> <>9__0;
+			Func<QTabItem, bool> __9__0;
 			foreach (TabBarBase tabBarBase2 in this.Toolbars.TabBars)
 			{
-				ExplorerManager.<>c__DisplayClass221_1 CS$<>8__locals3 = CS$<>8__locals2;
+				ExplorerManager.__c__DisplayClass221_1 CS___8__locals3 = CS___8__locals2;
 				IEnumerable<QTabItem> items = tabBarBase2.TabManager.Items;
 				Func<QTabItem, bool> predicate;
-				if ((predicate = <>9__0) == null)
+				if ((predicate = __9__0) == null)
 				{
-					predicate = (<>9__0 = ((QTabItem t) => t.ID == id));
+					predicate = (__9__0 = ((QTabItem t) => t.ID == id));
 				}
-				CS$<>8__locals3.tab = items.FirstOrDefault(predicate);
-				if (CS$<>8__locals2.tab != null)
+				CS___8__locals3.tab = items.FirstOrDefault(predicate);
+				if (CS___8__locals2.tab != null)
 				{
 					tabBarBase = tabBarBase2;
 					break;
 				}
 			}
-			if (CS$<>8__locals2.tab == null)
+			if (CS___8__locals2.tab == null)
 			{
 				if (fScripting)
 				{
@@ -8206,20 +8206,20 @@ namespace QTTabBarLib
 			{
 				if (tabBarBase.TargetView != TargetView.Default)
 				{
-					return CS$<>8__locals2.tab.AssociatedView.GetSelectionIDL(true);
+					return CS___8__locals2.tab.AssociatedView.GetSelectionIDL(true);
 				}
-				if (CS$<>8__locals2.tab.IsActive)
+				if (CS___8__locals2.tab.IsActive)
 				{
 					return this.View.GetSelectionIDL(true);
 				}
 				byte[] array;
-				List<byte[]> selectedItems = CS$<>8__locals2.tab.GetSelectedItems(out array);
+				List<byte[]> selectedItems = CS___8__locals2.tab.GetSelectedItems(out array);
 				if (selectedItems != null)
 				{
 					return (from idl in selectedItems.Select(delegate(byte[] idl)
 					{
 						byte[] idl2;
-						using (ShellItem shellItem = new ShellItem((ItemIDList)CS$<>8__locals2.tab.CurrentIDL, (ItemIDList)idl))
+						using (ShellItem shellItem = new ShellItem((ItemIDList)CS___8__locals2.tab.CurrentIDL, (ItemIDList)idl))
 						{
 							idl2 = shellItem.IDL;
 						}
@@ -13413,14 +13413,14 @@ namespace QTTabBarLib
 
 			public void AllExtraCustomViews(Action<ExtraView> action)
 			{
-				Action<QTabItemWithView> <>9__1;
+				Action<QTabItemWithView> __9__1;
 				this.AllTabAvailableExtraViewBar(delegate(QSecondViewBar bar)
 				{
 					IEnumerable<QTabItemWithView> enumerable = bar.TabManager.Items.OfType<QTabItemWithView>();
 					Action<QTabItemWithView> action2;
-					if ((action2 = <>9__1) == null)
+					if ((action2 = __9__1) == null)
 					{
-						action2 = (<>9__1 = delegate(QTabItemWithView tab)
+						action2 = (__9__1 = delegate(QTabItemWithView tab)
 						{
 							action(tab.View);
 						});

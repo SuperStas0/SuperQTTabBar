@@ -825,7 +825,7 @@ namespace QTTabBarLib
 			Duration duration = new Duration(TimeSpan.FromMilliseconds(150.0));
 			DoubleAnimation doubleAnimation = new DoubleAnimation((double)(fNoOut ? 0 : 1), 0.0, duration);
 			doubleAnimation.BeginTime = new TimeSpan?(TimeSpan.FromMilliseconds((double)beginTime));
-			EventHandler <>9__1;
+			EventHandler __9__1;
 			doubleAnimation.Completed += delegate(object s, EventArgs e)
 			{
 				if (actionTo == MediaPreviewControl.PlayerAction.Play)
@@ -846,9 +846,9 @@ namespace QTTabBarLib
 				{
 					Timeline timeline = doubleAnimation2;
 					EventHandler value;
-					if ((value = <>9__1) == null)
+					if ((value = __9__1) == null)
 					{
-						value = (<>9__1 = delegate(object s2, EventArgs e2)
+						value = (__9__1 = delegate(object s2, EventArgs e2)
 						{
 							this.BeginStatusTransition(this.playerStatus.HasFlag(MediaPreviewControl.PlayerStatus.Paused) ? MediaPreviewControl.PlayerAction.Pause : MediaPreviewControl.PlayerAction.Play, false, false, 3000);
 						});

@@ -20,8 +20,8 @@ namespace QTTabBarLib
 
 		public void Flash(int interval, int times, Action finished)
 		{
-			Action <>9__1;
-			Action <>9__2;
+			Action __9__1;
+			Action __9__2;
 			Task.Factory.StartNew(delegate()
 			{
 				for (int i = 0; i < times; i++)
@@ -32,9 +32,9 @@ namespace QTTabBarLib
 					}
 					Control control = this.Control;
 					Action method;
-					if ((method = <>9__1) == null)
+					if ((method = __9__1) == null)
 					{
-						method = (<>9__1 = delegate()
+						method = (__9__1 = delegate()
 						{
 							this.Flash();
 						});
@@ -43,9 +43,9 @@ namespace QTTabBarLib
 					Thread.Sleep(interval);
 					Control control2 = this.Control;
 					Action method2;
-					if ((method2 = <>9__2) == null)
+					if ((method2 = __9__2) == null)
 					{
-						method2 = (<>9__2 = delegate()
+						method2 = (__9__2 = delegate()
 						{
 							this.Erase();
 						});
