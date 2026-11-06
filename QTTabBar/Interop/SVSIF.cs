@@ -1,0 +1,22 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	enum SVSIF
+	{
+		DESELECT = 0,
+		SELECT = 1,
+		EDIT = 3,
+		DESELECTOTHERS = 4,
+		ENSUREVISIBLE = 8,
+		FOCUSED = 16,
+		TRANSLATEPT = 32,
+		SELECTIONMARK = 64,
+		POSITIONITEM = 128,
+		CHECK = 256,
+		CHECK2 = 512,
+		KEYBOARDSELECT = 1025,
+		NOTAKEFOCUS = 1073741824
+	}
+}

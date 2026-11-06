@@ -1,0 +1,11 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	enum DEFAULTSAVEFOLDERTYPE
+	{
+		DSFT_DETECT = 1,
+		DSFT_PRIVATE,
+		DSFT_PUBLIC
+	}
+}

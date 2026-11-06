@@ -1,0 +1,23 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	public enum DBIMF
+	{
+		NORMAL = 0,
+		FIXED = 1,
+		FIXEDBMP = 4,
+		VARIABLEHEIGHT = 8,
+		UNDELETEABLE = 16,
+		DEBOSSED = 32,
+		BKCOLOR = 64,
+		USECHEVRON = 128,
+		BREAK = 256,
+		ADDTOFRONT = 512,
+		TOPALIGN = 1024,
+		NOGRIPPER = 2048,
+		ALWAYSGRIPPER = 4096,
+		NOMARGINS = 8192
+	}
+}

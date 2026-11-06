@@ -1,0 +1,20 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	public enum SEEMASK
+	{
+		DEFAULT = 0,
+		IDLIST = 4,
+		INVOKEIDLIST = 12,
+		HOTKEY = 32,
+		NOCLOSEPROCESS = 64,
+		NOASYNC = 256,
+		DOENVSUBST = 512,
+		FLAG_NO_UI = 1024,
+		ASYNCOK = 1048576,
+		WAITFORINPUTIDLE = 33554432,
+		FLAG_LOG_USAGE = 67108864
+	}
+}

@@ -1,0 +1,23 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	enum MenuFlags
+	{
+		BYCOMMAND = 0,
+		BYPOSITION = 1024,
+		BITMAP = 4,
+		CHECKED = 8,
+		DISABLED = 2,
+		GRAYED = 1,
+		MENUBARBREAK = 32,
+		MENUBREAK = 64,
+		OWNERDRAW = 256,
+		POPUP = 16,
+		SEPARATOR = 2048,
+		STRING = 0,
+		STRINGBYPOSITION = 1024,
+		STRINGBYPOSITIONGRAYED = 1025
+	}
+}

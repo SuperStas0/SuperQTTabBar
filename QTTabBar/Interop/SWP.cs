@@ -1,0 +1,23 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	enum SWP
+	{
+		NOSIZE = 1,
+		NOMOVE = 2,
+		NOZORDER = 4,
+		NOREDRAW = 8,
+		NOACTIVATE = 16,
+		FRAMECHANGED = 32,
+		SHOWWINDOW = 64,
+		HIDEWINDOW = 128,
+		NOCOPYBITS = 256,
+		NOOWNERZORDER = 512,
+		NOSENDCHANGING = 1024,
+		DEFERERASE = 8192,
+		ASYNCWINDOWPOS = 16384,
+		STATECHANGED = 32768
+	}
+}

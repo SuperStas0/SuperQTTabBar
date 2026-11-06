@@ -1,0 +1,22 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	public enum SHOWWINDOW
+	{
+		HIDE,
+		SHOWNORMAL,
+		NORMAL = 1,
+		SHOWMINIMIZED,
+		SHOWMAXIMIZED,
+		MAXIMIZE = 3,
+		SHOWNOACTIVATE,
+		SHOW,
+		MINIMIZE,
+		SHOWMINNOACTIVE,
+		SHOWNA,
+		RESTORE,
+		SHOWDEFAULT,
+		FORCEMINIMIZE
+	}
+}

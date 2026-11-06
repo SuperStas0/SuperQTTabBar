@@ -1,0 +1,144 @@
+<UserControl
+	x:Class="QTTabBarLib.MediaPreviewControl"
+	x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:my="clr-namespace:QTTabBarLib"
+	FontSize="7pt"
+	Margin="0">
+	<StackPanel
+		Name="stackPanelRoot"
+		Margin="4"
+		UseLayoutRounding="True">
+		<Image
+			Name="image"
+			Visibility="Collapsed"
+			RenderOptions.BitmapScalingMode="Fant" />
+		<MediaElement
+			Name="mediaElement"
+			Stretch="Uniform"
+			LoadedBehavior="Manual"
+			Volume="0.01"
+			UnloadedBehavior="Stop"
+			Margin="0"
+			MediaOpened="mediaElement_MediaOpened"
+			MediaFailed="mediaElement_MediaFailed"
+			MediaEnded="mediaElement_MediaEnded" />
+		<Label
+			Name="lblNowLoading"
+			Height="60"
+			HorizontalContentAlignment="Center"
+			VerticalContentAlignment="Center"
+			Padding="5,5,5,26">Now Loading...</Label>
+		<StackPanel
+			Name="stackPanelInfo"
+			UseLayoutRounding="True"
+			Margin="0">
+			<TextBlock
+				Name="tbTitle"
+				TextWrapping="Wrap" />
+			<my:OutlinedLabel
+				Name="olTitleFullScreen"
+				Visibility="Collapsed"
+				Foreground="#FFFFFFFF" />
+			<Grid
+				Name="gridTextArea"
+				Margin="0">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition
+						Width="Auto" />
+					<ColumnDefinition
+						Width="*" />
+					<ColumnDefinition
+						Width="Auto" />
+					<ColumnDefinition
+						Width="Auto" />
+					<ColumnDefinition
+						Width="Auto" />
+					<ColumnDefinition
+						Width="48" />
+					<ColumnDefinition
+						Width="Auto" />
+					<ColumnDefinition
+						Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<TextBlock
+					Name="tbError"
+					Foreground="#FFFF0000"
+					Visibility="Collapsed"
+					IsVisibleChanged="tbError_IsVisibleChanged" />
+				<my:OutlinedLabel
+					Name="olTimeAndDim"
+					DrawShadow="False"
+					Grid.Column="1" />
+				<my:OutlinedLabel
+					Name="olInformation"
+					DrawShadow="False"
+					Grid.Column="2"
+					Visibility="Collapsed"
+					Margin="0,0,8,0" />
+				<Grid
+					Name="gridVolume"
+					Column="3"
+					Margin="8,0,8,0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition
+							Width="Auto" />
+						<ColumnDefinition
+							Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Image
+						Name="imageVolume"
+						Visibility="Collapsed"
+						Margin="0,0,8,0"
+						Stretch="None"
+						Height="15"
+						RenderOptions.BitmapScalingMode="Fant" />
+					<my:OutlinedLabel
+						Name="olVolume"
+						DrawShadow="False"
+						Grid.Column="1"
+						Visibility="Collapsed" />
+				</Grid>
+				<Image
+					Name="imageStatus"
+					Grid.Column="4"
+					Visibility="Collapsed"
+					Margin="0,2,0,0"
+					Stretch="None"
+					Height="11"
+					RenderOptions.BitmapScalingMode="Fant" />
+				<my:OutlinedLabel
+					Name="olElapsed"
+					DrawShadow="False"
+					Grid.Column="5"
+					HorizontalAlignment="Right"
+					VerticalAlignment="Bottom" />
+				<my:OutlinedLabel
+					Name="olPlaylist"
+					DrawShadow="False"
+					Grid.Column="6"
+					Margin="16,0,0,0"
+					Visibility="Collapsed" />
+				<Button
+					Name="btnLock"
+					Grid.Column="7"
+					Visibility="Collapsed"
+					Margin="32,0,0,0"
+					Width="22"
+					Height="15"
+					Focusable="False"
+					Background="#00FFFFFF"
+					BorderBrush="#00FFFFFF"
+					Padding="0"
+					Click="buttons_Click">
+					<Image
+						Name="imgLock"
+						Stretch="None"
+						Height="11"
+						RenderOptions.BitmapScalingMode="Fant" />
+				</Button>
+			</Grid>
+			<TextBlock
+				Name="tbDummy"
+				Visibility="Collapsed" />
+		</StackPanel>
+	</StackPanel>
+</UserControl>

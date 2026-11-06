@@ -1,0 +1,978 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{16B6E3ED-8C90-45DD-9120-912B90D0DEBA}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>QTTabBarLib</RootNamespace>
+    <AssemblyName>QTTabBar</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60DC8134-EBA5-43B8-BCC9-BB4BC16C2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="QTPluginLib" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Remoting" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="WindowsFormsIntegration" />
+  </ItemGroup>
+  <ItemGroup>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ActionDelayer.cs" />
+    <Compile Include="AppLauncher.cs" />
+    <Compile Include="ArgumentConcatenationOptions.cs" />
+    <Compile Include="AutoWidthComboBox.cs" />
+    <Compile Include="BandObject.cs" />
+    <Compile Include="BanneredTextBox.cs" />
+    <Compile Include="BarCommand.cs" />
+    <Compile Include="BarCommandArg.cs" />
+    <Compile Include="BarCommandOptions.cs" />
+    <Compile Include="BitVectorArray.cs" />
+    <Compile Include="BmpCacheKey.cs" />
+    <Compile Include="BreadcrumbsAddressBar.cs" />
+    <Compile Include="BreadcrumbsEvent.cs" />
+    <Compile Include="BreadcrumbsEventArgs.cs" />
+    <Compile Include="BreadcrumbsHelper.cs" />
+    <Compile Include="Breadcrumbs\Image10.cs" />
+    <Compile Include="Breadcrumbs\Images7.cs" />
+    <Compile Include="BrowserBusyException.cs" />
+    <Compile Include="BuiltinButtonRefreshes.cs" />
+    <Compile Include="BuiltinButtonRefreshSource.cs" />
+    <Compile Include="BuiltinCommandID.cs" />
+    <Compile Include="BusyAnimationPanel.cs" />
+    <Compile Include="BusyForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="BusyForm.Designer.cs">
+      <DependentUpon>BusyForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CasualEncryptor.cs" />
+    <Compile Include="CheckableGroupBox.cs" />
+    <Compile Include="CheckBoxCollection.cs" />
+    <Compile Include="CheckBoxDrawingHelper.cs" />
+    <Compile Include="ChooseTabDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ChooseTabDialog.Designer.cs">
+      <DependentUpon>ChooseTabDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ColorCache.cs" />
+    <Compile Include="ColorDialogEx.cs" />
+    <Compile Include="ColorListViewItem.cs" />
+    <Compile Include="ComExtensionMethods.cs" />
+    <Compile Include="CommandBarBitmapResourceSize.cs" />
+    <Compile Include="CommandBarConstants.cs" />
+    <Compile Include="CommandBarDelegateProvider.cs" />
+    <Compile Include="CommandBarImageCache.cs" />
+    <Compile Include="CommandBarImageHelper.cs" />
+    <Compile Include="CommandBarMenuFactory.cs" />
+    <Compile Include="CommandBarPopupMenu.cs" />
+    <Compile Include="CommandBarRenderer.cs" />
+    <Compile Include="CommandBarScriptingObject.cs" />
+    <Compile Include="CommandBarSyncGenres.cs" />
+    <Compile Include="CommandBarSyncStaticCommand.cs" />
+    <Compile Include="CommandBarSyncTargetTypes.cs" />
+    <Compile Include="CommandBarType.cs" />
+    <Compile Include="CommandButtonFile.cs" />
+    <Compile Include="CommandButtonInfo.cs" />
+    <Compile Include="CommandButtonManager.cs" />
+    <Compile Include="CommandButtonMenuFactory.cs" />
+    <Compile Include="CommandButtonPopupMenu.cs" />
+    <Compile Include="CommandButtonStateEvent.cs" />
+    <Compile Include="CommandControl.cs" />
+    <Compile Include="CommandControlProxy.cs" />
+    <Compile Include="CommandDataSlot.cs" />
+    <Compile Include="CommandEditorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CommandEditorForm.Designer.cs">
+      <DependentUpon>CommandEditorForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CommandEvent.cs" />
+    <Compile Include="CommandFileAction.cs" />
+    <Compile Include="CommandGroupAction.cs" />
+    <Compile Include="CommandInfo.cs" />
+    <Compile Include="CommandInfoBase.cs" />
+    <Compile Include="CommandInvoker.cs" />
+    <Compile Include="CommandOptionItemInfo.cs" />
+    <Compile Include="CommandReturnType.cs" />
+    <Compile Include="CommandSite.cs" />
+    <Compile Include="CommandSubType.cs" />
+    <Compile Include="CommandType.cs" />
+    <Compile Include="ComparableObject.cs" />
+    <Compile Include="CompatibleView.cs" />
+    <Compile Include="CompatibleViewDrawHelper.cs" />
+    <Compile Include="Config.cs" />
+    <Compile Include="ConfigExportParts.cs" />
+    <Compile Include="Constants.cs" />
+    <Compile Include="ContextmenuItemFlags.cs" />
+    <Compile Include="ContextMenuMessageHandler.cs" />
+    <Compile Include="ContextMenuStripEx.cs" />
+    <Compile Include="ContextMenuVerbs.cs" />
+    <Compile Include="ControlColors.cs" />
+    <Compile Include="ControlFlasher.cs" />
+    <Compile Include="CreateLinkForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CreateLinkForm.Designer.cs">
+      <DependentUpon>CreateLinkForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CriticalSection.cs" />
+    <Compile Include="CurrentDesktopRetriever.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CurrentDesktopRetriever.Designer.cs">
+      <DependentUpon>CurrentDesktopRetriever.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomViewEventArgs.cs" />
+    <Compile Include="CustomViewEventKind.cs" />
+    <Compile Include="DataGridViewEx.cs" />
+    <Compile Include="DataGridViewProgressBarCell.cs" />
+    <Compile Include="DataGridViewProgressBarColumn.cs" />
+    <Compile Include="DataObjectFactory.cs" />
+    <Compile Include="DebugLevel.cs" />
+    <Compile Include="DebugOutputRestriction.cs" />
+    <Compile Include="DebugUtil.cs" />
+    <Compile Include="DefaultCommandTranslator.cs" />
+    <Compile Include="DefaultEventSource.cs" />
+    <Compile Include="DefaultMenuRenderer.cs" />
+    <Compile Include="DefWndProc.cs" />
+    <Compile Include="DelegateProvider.cs" />
+    <Compile Include="DesktopCommandTranslator.cs" />
+    <Compile Include="DesktopPluginScriptingObject.cs" />
+    <Compile Include="DesktopTool.cs" />
+    <Compile Include="DeviceHelper.cs" />
+    <Compile Include="Direction.cs" />
+    <Compile Include="DirectoryMenuItem.cs" />
+    <Compile Include="DirectoryTooDeepException.cs" />
+    <Compile Include="DisplayMonitor.cs" />
+    <Compile Include="DoubleBufferedListBox.cs" />
+    <Compile Include="DoubleBufferedListView.cs" />
+    <Compile Include="DoubleBufferedTableLayoutPanel.cs" />
+    <Compile Include="DpiAwareControl.cs" />
+    <Compile Include="DpiAwareForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DpiAwareForm.Designer.cs">
+      <DependentUpon>DpiAwareForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DpiAwareTextBox.cs" />
+    <Compile Include="DpiAwareUserControl.cs" />
+    <Compile Include="DpiChangedEventArgs.cs" />
+    <Compile Include="DpiManager.cs" />
+    <Compile Include="DrawingUtil.cs" />
+    <Compile Include="DriveMonitor.cs" />
+    <Compile Include="DropDownIncrementalSelectionCollection.cs" />
+    <Compile Include="DropDownMenuBase.cs" />
+    <Compile Include="DropDownMenuEx.cs" />
+    <Compile Include="DynamicColorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DynamicColorForm.Designer.cs">
+      <DependentUpon>DynamicColorForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DynamicVerbInvocation.cs" />
+    <Compile Include="EMCommand.cs" />
+    <Compile Include="EmphasizableLabel.cs" />
+    <Compile Include="EnumValidator.cs" />
+    <Compile Include="EnumWindowsInfo.cs" />
+    <Compile Include="ErrorDialog.cs" />
+    <Compile Include="ErrorKind.cs" />
+    <Compile Include="EventClick.cs" />
+    <Compile Include="EventData.cs" />
+    <Compile Include="EventPack.cs" />
+    <Compile Include="EventSource.cs" />
+    <Compile Include="ExifOrientaion.cs" />
+    <Compile Include="ExpandTabToolStripMenuItem.cs" />
+    <Compile Include="ExplorerManager.cs" />
+    <Compile Include="ExplorerManagerEventArgs.cs" />
+    <Compile Include="ExplorerManagerEventKind.cs" />
+    <Compile Include="ExplorerMenuCommand.cs" />
+    <Compile Include="ExplorerOpener.cs" />
+    <Compile Include="ExplorerOpenerData.cs" />
+    <Compile Include="ExplorerProcessCaptor.cs" />
+    <Compile Include="ExplorerWindowState.cs" />
+    <Compile Include="ExtComparer.cs" />
+    <Compile Include="ExtractIconData.cs" />
+    <Compile Include="ExtraViewEventProxy.cs" />
+    <Compile Include="ExtraViewResizer.cs" />
+    <Compile Include="FileHashComputer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FileHashComputer.Designer.cs">
+      <DependentUpon>FileHashComputer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FileOpenDialogEx.cs" />
+    <Compile Include="FileOperationCollision.cs" />
+    <Compile Include="FileOperationEventHandler.cs" />
+    <Compile Include="FileOperationFinishedEventHandler.cs" />
+    <Compile Include="FileOperationHelper.cs" />
+    <Compile Include="FileOperationOptions.cs" />
+    <Compile Include="FileOperationProxy.cs" />
+    <Compile Include="FileOperationSnatcher.cs" />
+    <Compile Include="FileOperationSound.cs" />
+    <Compile Include="FileOperationVerb.cs" />
+    <Compile Include="FileRenameCommand.cs" />
+    <Compile Include="FileRenameDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FileRenameDialog.Designer.cs">
+      <DependentUpon>FileRenameDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FileRenameMode.cs" />
+    <Compile Include="FileRenamer.cs" />
+    <Compile Include="FileRenamerHelper.cs" />
+    <Compile Include="FileRenameSort.cs" />
+    <Compile Include="FileRenameTargetInfo.cs" />
+    <Compile Include="FileRenameTargets.cs" />
+    <Compile Include="FileTypeCache.cs" />
+    <Compile Include="FilterBox.cs" />
+    <Compile Include="FlagManager.cs" />
+    <Compile Include="FocusableWindow.cs" />
+    <Compile Include="FolderBrowserDialogEx.cs" />
+    <Compile Include="FolderDropDownMenu.cs" />
+    <Compile Include="FolderLocationTextBox.cs" />
+    <Compile Include="FolderOptionValues.cs" />
+    <Compile Include="FolderVerb.cs" />
+    <Compile Include="FolderViewColorConditions.cs" />
+    <Compile Include="FolderViewColorEnabledConditions.cs" />
+    <Compile Include="FolderViewColorKeywordKind.cs" />
+    <Compile Include="FolderViewDynamicColor.cs" />
+    <Compile Include="FolderViewItemColor.cs" />
+    <Compile Include="FreeBitmap.cs" />
+    <Compile Include="FullScreenMode.cs" />
+    <Compile Include="FullscreenPlayer.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FullscreenPlayer.Designer.cs">
+      <DependentUpon>FullscreenPlayer.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GhostTip.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GhostTip.Designer.cs">
+      <DependentUpon>GhostTip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Graphic.cs" />
+    <Compile Include="GroupBoxWithLargerFont.cs" />
+    <Compile Include="GroupFileResolver.cs" />
+    <Compile Include="GroupItemInfo.cs" />
+    <Compile Include="GroupManager.cs" />
+    <Compile Include="HashAlgorithms.cs" />
+    <Compile Include="HashCalcStatus.cs" />
+    <Compile Include="HSLColor.cs" />
+    <Compile Include="ICommandButton.cs" />
+    <Compile Include="ICommandControlOwner.cs" />
+    <Compile Include="ICommandInvokerWindow.cs" />
+    <Compile Include="IconCacheKey.cs" />
+    <Compile Include="IconPickDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="IconPickDialog.Designer.cs">
+      <DependentUpon>IconPickDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IconToolTip.cs" />
+    <Compile Include="IControlWithCheckbox.cs" />
+    <Compile Include="IDpiAwareObject.cs" />
+    <Compile Include="IFileReadReporter.cs" />
+    <Compile Include="IIncrementalSelectionCollection.cs" />
+    <Compile Include="IIncrementalSelectionItem.cs" />
+    <Compile Include="IItemWithDetailInfo.cs" />
+    <Compile Include="IItemWithImage.cs" />
+    <Compile Include="IMAGEKEY.cs" />
+    <Compile Include="ImageReservationKey.cs" />
+    <Compile Include="ImageStrip.cs" />
+    <Compile Include="ImageStripKey.cs" />
+    <Compile Include="IncrementalSelectionModes.cs" />
+    <Compile Include="IncrementalSelector.cs" />
+    <Compile Include="IndexedTimer.cs" />
+    <Compile Include="Initializer.cs" />
+    <Compile Include="InputBox.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="InputBox.Designer.cs">
+      <DependentUpon>InputBox.cs</DependentUpon>
+    </Compile>
+    <Compile Include="InstanceManager.cs" />
+    <Compile Include="InteractiveEventSource.cs" />
+    <Compile Include="Interop\ASSOCF.cs" />
+    <Compile Include="Interop\ASSOCKEY.cs" />
+    <Compile Include="Interop\ASSOCSTR.cs" />
+    <Compile Include="Interop\BANDSITEINFO.cs" />
+    <Compile Include="Interop\BITMAP.cs" />
+    <Compile Include="Interop\BITMAPINFO.cs" />
+    <Compile Include="Interop\BITMAPINFOHEADER.cs" />
+    <Compile Include="Interop\BLENDFUNCTION.cs" />
+    <Compile Include="Interop\BrowseCallbackProc.cs" />
+    <Compile Include="Interop\BROWSEINFO.cs" />
+    <Compile Include="Interop\BrowseInfoFlags.cs" />
+    <Compile Include="Interop\CDIS.cs" />
+    <Compile Include="Interop\ClipboardFormats.cs" />
+    <Compile Include="Interop\CLSCTX.cs" />
+    <Compile Include="Interop\CMF.cs" />
+    <Compile Include="Interop\CMINVOKECOMMANDINFO.cs" />
+    <Compile Include="Interop\CMINVOKECOMMANDINFOEX.cs" />
+    <Compile Include="Interop\CM_COLUMNINFO.cs" />
+    <Compile Include="Interop\CM_ENUM_FLAGS.cs" />
+    <Compile Include="Interop\CM_MASK.cs" />
+    <Compile Include="Interop\COMDLG_FILTERSPEC.cs" />
+    <Compile Include="Interop\COMGUIDS.cs" />
+    <Compile Include="Interop\CommDlgBrowser2ViewFlags.cs" />
+    <Compile Include="Interop\CommDlgBrowserStateChange.cs" />
+    <Compile Include="Interop\ComObject.cs" />
+    <Compile Include="Interop\ComObjectProviders.cs" />
+    <Compile Include="Interop\COPYDATASTRUCT.cs" />
+    <Compile Include="Interop\CopyEngineResult.cs" />
+    <Compile Include="Interop\CustomViewBase.cs" />
+    <Compile Include="Interop\CWPSTRUCT.cs" />
+    <Compile Include="Interop\DBIM.cs" />
+    <Compile Include="Interop\DBIMF.cs" />
+    <Compile Include="Interop\DEFAULTSAVEFOLDERTYPE.cs" />
+    <Compile Include="Interop\DefaultView.cs" />
+    <Compile Include="Interop\DESKBANDINFO.cs" />
+    <Compile Include="Interop\DesktopView.cs" />
+    <Compile Include="Interop\DetectEncodingInfo.cs" />
+    <Compile Include="Interop\DEVMODE.cs" />
+    <Compile Include="Interop\DEV_BROADCAST_HDR.cs" />
+    <Compile Include="Interop\DEV_BROADCAST_VOLUME.cs" />
+    <Compile Include="Interop\DIBSECTION.cs" />
+    <Compile Include="Interop\DisplayDeviceStates.cs" />
+    <Compile Include="Interop\DISPLAY_DEVICE.cs" />
+    <Compile Include="Interop\DLGITEMTEMPLATEEX.cs" />
+    <Compile Include="Interop\DLGTEMPLATEEX.cs" />
+    <Compile Include="Interop\DPI_AWARENESS_CONTEXT.cs" />
+    <Compile Include="Interop\DragDropHelper.cs" />
+    <Compile Include="Interop\DragDropUtils.cs" />
+    <Compile Include="Interop\DragOverPart.cs" />
+    <Compile Include="Interop\DRIVETYPE.cs" />
+    <Compile Include="Interop\DROPDESCRIPTION.cs" />
+    <Compile Include="Interop\DropDescriptionAdviseSink.cs" />
+    <Compile Include="Interop\DROPFILES.cs" />
+    <Compile Include="Interop\DROPIMAGETYPE.cs" />
+    <Compile Include="Interop\DTTOPTS.cs" />
+    <Compile Include="Interop\EnumResNameProc.cs" />
+    <Compile Include="Interop\EnumWndProc.cs" />
+    <Compile Include="Interop\EnumWndProcUnsafe.cs" />
+    <Compile Include="Interop\ExplorerBrowser.cs" />
+    <Compile Include="Interop\ExplorerBrowserClass.cs" />
+    <Compile Include="Interop\ExplorerBrowserEventAction.cs" />
+    <Compile Include="Interop\ExplorerBrowserEventArgs.cs" />
+    <Compile Include="Interop\ExplorerBrowserNavigationEventArgs.cs" />
+    <Compile Include="Interop\ExplorerBrowserViewPanes.cs" />
+    <Compile Include="Interop\ExplorerMenuCommandHelper.cs" />
+    <Compile Include="Interop\ExplorerPaneState.cs" />
+    <Compile Include="Interop\EXPLORER_BROWSER_OPTIONS.cs" />
+    <Compile Include="Interop\ExtraView.cs" />
+    <Compile Include="Interop\FDE_OVERWRITE_RESPONSE.cs" />
+    <Compile Include="Interop\FDE_SHAREVIOLATION_RESPONSE.cs" />
+    <Compile Include="Interop\FileItemType.cs" />
+    <Compile Include="Interop\FILEOPENDIALOGOPTIONS.cs" />
+    <Compile Include="Interop\FileOperationProgressSink.cs" />
+    <Compile Include="Interop\FileSystemBindData.cs" />
+    <Compile Include="Interop\FOLDERFLAGS.cs" />
+    <Compile Include="Interop\FOLDERSETTINGS.cs" />
+    <Compile Include="Interop\FOLDERVIEWMODE.cs" />
+    <Compile Include="Interop\FOLDERVIEWOPTIONS.cs" />
+    <Compile Include="Interop\GDI.cs" />
+    <Compile Include="Interop\GlobalMemoryObject.cs" />
+    <Compile Include="Interop\GUITHREADINFO.cs" />
+    <Compile Include="Interop\GWL.cs" />
+    <Compile Include="Interop\HDITEM.cs" />
+    <Compile Include="Interop\HookProc.cs" />
+    <Compile Include="Interop\IBandSite.cs" />
+    <Compile Include="Interop\IColumnManager.cs" />
+    <Compile Include="Interop\ICommDlgBrowser3.cs" />
+    <Compile Include="Interop\ICONINFO.cs" />
+    <Compile Include="Interop\IContextMenu.cs" />
+    <Compile Include="Interop\IContextMenu2.cs" />
+    <Compile Include="Interop\IDeskBand.cs" />
+    <Compile Include="Interop\IDockingWindow.cs" />
+    <Compile Include="Interop\IDragSourceHelper.cs" />
+    <Compile Include="Interop\IDragSourceHelper2.cs" />
+    <Compile Include="Interop\IDropTargetHelper.cs" />
+    <Compile Include="Interop\IEnumIDList.cs" />
+    <Compile Include="Interop\IExplorerBrowser.cs" />
+    <Compile Include="Interop\IExplorerBrowserEvents.cs" />
+    <Compile Include="Interop\IExplorerPaneVisibility.cs" />
+    <Compile Include="Interop\IExtractIcon.cs" />
+    <Compile Include="Interop\IExtractIconUnsafe.cs" />
+    <Compile Include="Interop\IFileDialogEvents.cs" />
+    <Compile Include="Interop\IFileOpenDialog.cs" />
+    <Compile Include="Interop\IFileOperation.cs" />
+    <Compile Include="Interop\IFileOperationProgressSink.cs" />
+    <Compile Include="Interop\IFileSystemBindData.cs" />
+    <Compile Include="Interop\IFolderView.cs" />
+    <Compile Include="Interop\IFolderView2.cs" />
+    <Compile Include="Interop\IFolderViewOptions.cs" />
+    <Compile Include="Interop\IInitializeCommand.cs" />
+    <Compile Include="Interop\IInitializeWithItem.cs" />
+    <Compile Include="Interop\IInputObject.cs" />
+    <Compile Include="Interop\IInputObjectSite.cs" />
+    <Compile Include="Interop\IMEDetector.cs" />
+    <Compile Include="Interop\IMultiLanguage2.cs" />
+    <Compile Include="Interop\INPUT.cs" />
+    <Compile Include="Interop\InputUnion.cs" />
+    <Compile Include="Interop\InterProcComHeader.cs" />
+    <Compile Include="Interop\InterProcessCommunication.cs" />
+    <Compile Include="Interop\IObjectWithSite.cs" />
+    <Compile Include="Interop\IOleCommandTarget.cs" />
+    <Compile Include="Interop\IOleWindow.cs" />
+    <Compile Include="Interop\IPersistFolder2.cs" />
+    <Compile Include="Interop\IPersistIDList.cs" />
+    <Compile Include="Interop\IPersistStream.cs" />
+    <Compile Include="Interop\IPropertyDescription.cs" />
+    <Compile Include="Interop\IPropertyStore.cs" />
+    <Compile Include="Interop\IQueryInfo.cs" />
+    <Compile Include="Interop\ISharedBitmap.cs" />
+    <Compile Include="Interop\IShellBrowser.cs" />
+    <Compile Include="Interop\IShellExecuteHook.cs" />
+    <Compile Include="Interop\IShellExtInit.cs" />
+    <Compile Include="Interop\IShellFolder.cs" />
+    <Compile Include="Interop\IShellFolder2.cs" />
+    <Compile Include="Interop\IShellFolderView.cs" />
+    <Compile Include="Interop\IShellItem.cs" />
+    <Compile Include="Interop\IShellItemArray.cs" />
+    <Compile Include="Interop\IShellItemImageFactory.cs" />
+    <Compile Include="Interop\IShellLibrary.cs" />
+    <Compile Include="Interop\IShellLink.cs" />
+    <Compile Include="Interop\IShellView.cs" />
+    <Compile Include="Interop\ITaskbarList.cs" />
+    <Compile Include="Interop\IThumbnailCache.cs" />
+    <Compile Include="Interop\IThumbnailProvider.cs" />
+    <Compile Include="Interop\IVirtualDesktopManager.cs" />
+    <Compile Include="Interop\IVisualProperties.cs" />
+    <Compile Include="Interop\KEYBDINPUT.cs" />
+    <Compile Include="Interop\Library.cs" />
+    <Compile Include="Interop\LIBRARYFOLDERFILTER.cs" />
+    <Compile Include="Interop\LIBRARYOPTIONFLAGS.cs" />
+    <Compile Include="Interop\LIBRARYSAVEFLAGS.cs" />
+    <Compile Include="Interop\LOGFONT.cs" />
+    <Compile Include="Interop\LVBKIMAGE.cs" />
+    <Compile Include="Interop\LVGROUP.cs" />
+    <Compile Include="Interop\LVHITTESTINFO.cs" />
+    <Compile Include="Interop\LVIS.cs" />
+    <Compile Include="Interop\LVITEM.cs" />
+    <Compile Include="Interop\MARGINS.cs" />
+    <Compile Include="Interop\MCR.cs" />
+    <Compile Include="Interop\MemoryAllocTypes.cs" />
+    <Compile Include="Interop\MemoryFreeTypes.cs" />
+    <Compile Include="Interop\MemoryProtectTypes.cs" />
+    <Compile Include="Interop\MenuFlags.cs" />
+    <Compile Include="Interop\MOUSEHOOKSTRUCT.cs" />
+    <Compile Include="Interop\MOUSEHOOKSTRUCTEX.cs" />
+    <Compile Include="Interop\MOUSEINPUT.cs" />
+    <Compile Include="Interop\MSG.cs" />
+    <Compile Include="Interop\NativeCommonControl.cs" />
+    <Compile Include="Interop\NCCALCSIZE_PARAMS.cs" />
+    <Compile Include="Interop\NMCUSTOMDRAW.cs" />
+    <Compile Include="Interop\NMHDR.cs" />
+    <Compile Include="Interop\NMITEMACTIVATE.cs" />
+    <Compile Include="Interop\NMLISTVIEW.cs" />
+    <Compile Include="Interop\NMLVCUSTOMDRAW.cs" />
+    <Compile Include="Interop\NMLVGETINFOTIP.cs" />
+    <Compile Include="Interop\NMLVKEYDOWN.cs" />
+    <Compile Include="Interop\NMLVODSTATECHANGE.cs" />
+    <Compile Include="Interop\NMLVSCROLL.cs" />
+    <Compile Include="Interop\NMREBARCHILDSIZE.cs" />
+    <Compile Include="Interop\NMTTDISPINFO.cs" />
+    <Compile Include="Interop\NMUPDOWN.cs" />
+    <Compile Include="Interop\OperationHashBag.cs" />
+    <Compile Include="Interop\PerceivedType.cs" />
+    <Compile Include="Interop\PInvoke.cs" />
+    <Compile Include="Interop\POINT.cs" />
+    <Compile Include="Interop\PROPERTYKEY.cs" />
+    <Compile Include="Interop\PROPVARIANT.cs" />
+    <Compile Include="Interop\QDataObject.cs" />
+    <Compile Include="Interop\QDragDropHelper.cs" />
+    <Compile Include="Interop\QDragSourceHelper.cs" />
+    <Compile Include="Interop\QDropTarget.cs" />
+    <Compile Include="Interop\QMarshal.cs" />
+    <Compile Include="Interop\RDW.cs" />
+    <Compile Include="Interop\REBARBANDINFO.cs" />
+    <Compile Include="Interop\RECT.cs" />
+    <Compile Include="Interop\REPARSE_DATA_BUFFER_HEADER.cs" />
+    <Compile Include="Interop\REPARSE_DATA_BUFFER_MOUNTPOINT.cs" />
+    <Compile Include="Interop\REPARSE_DATA_BUFFER_SYMBOLICLINK.cs" />
+    <Compile Include="Interop\RGBQUAD.cs" />
+    <Compile Include="Interop\SBSP.cs" />
+    <Compile Include="Interop\SCROLLINFO.cs" />
+    <Compile Include="Interop\SEEMASK.cs" />
+    <Compile Include="Interop\SFGAO.cs" />
+    <Compile Include="Interop\SHChangeNotifyEntry.cs" />
+    <Compile Include="Interop\SHCNE.cs" />
+    <Compile Include="Interop\SHCNRF.cs" />
+    <Compile Include="Interop\SHCONTF.cs" />
+    <Compile Include="Interop\SHDRAGIMAGE.cs" />
+    <Compile Include="Interop\SHELLDETAILS.cs" />
+    <Compile Include="Interop\SHELLEXECUTEINFO.cs" />
+    <Compile Include="Interop\ShellFileOperation.cs" />
+    <Compile Include="Interop\ShellFileOperationArgs.cs" />
+    <Compile Include="Interop\ShellFolderViewEventsSink.cs" />
+    <Compile Include="Interop\ShellLinkResolveFlags.cs" />
+    <Compile Include="Interop\ShellMethods.cs" />
+    <Compile Include="Interop\SHFILEINFO.cs" />
+    <Compile Include="Interop\SHGDNF.cs" />
+    <Compile Include="Interop\SHGFI.cs" />
+    <Compile Include="Interop\SHIL.cs" />
+    <Compile Include="Interop\SHOWWINDOW.cs" />
+    <Compile Include="Interop\SHSTOCKICONID.cs" />
+    <Compile Include="Interop\SHSTOCKICONINFO.cs" />
+    <Compile Include="Interop\SIATTRIBFLAGS.cs" />
+    <Compile Include="Interop\SIIGBF.cs" />
+    <Compile Include="Interop\SMTO.cs" />
+    <Compile Include="Interop\SND.cs" />
+    <Compile Include="Interop\SORTCOLUMN.cs" />
+    <Compile Include="Interop\SORTDIRECTION.cs" />
+    <Compile Include="Interop\SPI.cs" />
+    <Compile Include="Interop\STORAGE_DEVICE_NUMBER.cs" />
+    <Compile Include="Interop\STRRET.cs" />
+    <Compile Include="Interop\STRRETinternal.cs" />
+    <Compile Include="Interop\SUBCLASSPROC.cs" />
+    <Compile Include="Interop\SVGIO.cs" />
+    <Compile Include="Interop\SVSIF.cs" />
+    <Compile Include="Interop\SWP.cs" />
+    <Compile Include="Interop\TRACKMOUSEEVENT.cs" />
+    <Compile Include="Interop\TVHITTESTINFO.cs" />
+    <Compile Include="Interop\TVITEM.cs" />
+    <Compile Include="Interop\UnsafeMethods.cs" />
+    <Compile Include="Interop\VARIANT.cs" />
+    <Compile Include="Interop\ViewFilter.cs" />
+    <Compile Include="Interop\VPCOLORFLAGS.cs" />
+    <Compile Include="Interop\VPWATERMARKFLAGS.cs" />
+    <Compile Include="Interop\W32.cs" />
+    <Compile Include="Interop\WIN32_FIND_DATA.cs" />
+    <Compile Include="Interop\WINDOWPOS.cs" />
+    <Compile Include="Interop\WM.cs" />
+    <Compile Include="Interop\WNM.cs" />
+    <Compile Include="Interop\WTS_THUMBNAILID.cs" />
+    <Compile Include="Interop\_IDropTarget.cs" />
+    <Compile Include="Interop\_IServiceProvider.cs" />
+    <Compile Include="Interop\__IServiceProvider.cs" />
+    <Compile Include="InterruptableFileStream.cs" />
+    <Compile Include="IObjectWithDpi.cs" />
+    <Compile Include="IObjectWithRegex.cs" />
+    <Compile Include="IOverlayImageRenderer.cs" />
+    <Compile Include="IPreviewContent.cs" />
+    <Compile Include="IPreviewHost.cs" />
+    <Compile Include="IPreviewSourceWindow.cs" />
+    <Compile Include="ItemClickedEventArgs.cs" />
+    <Compile Include="ItemIDList.cs" />
+    <Compile Include="ItemRightClickedEventArgs.cs" />
+    <Compile Include="IToolStripControlHostMouseEvents.cs" />
+    <Compile Include="IToolStripWithRenderingOptions.cs" />
+    <Compile Include="KeyboardShortcutFinder.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="KeyboardShortcutFinder.Designer.cs">
+      <DependentUpon>KeyboardShortcutFinder.cs</DependentUpon>
+    </Compile>
+    <Compile Include="KeyboardShortcutItem.cs" />
+    <Compile Include="KeyboardShortcutManager.cs" />
+    <Compile Include="KeyboardShortcutType.cs" />
+    <Compile Include="KeyHookEventArgs.cs" />
+    <Compile Include="KeyProcResult.cs" />
+    <Compile Include="KeyResourceConverters.cs" />
+    <Compile Include="KeyShortcuts.cs" />
+    <Compile Include="LabeledComboBox.cs" />
+    <Compile Include="LabeledNumericUpDown.cs" />
+    <Compile Include="LauncherManager.cs" />
+    <Compile Include="LineControl.cs" />
+    <Compile Include="Link.cs" />
+    <Compile Include="LinkException.cs" />
+    <Compile Include="LinkType.cs" />
+    <Compile Include="ListViewItemPortion.cs" />
+    <Compile Include="ListViewMode.cs" />
+    <Compile Include="Locker.cs" />
+    <Compile Include="LogData.cs" />
+    <Compile Include="MC.cs" />
+    <Compile Include="MediaPreviewControl.cs" />
+    <Compile Include="MediaPreviewControlHost.cs" />
+    <Compile Include="MediaTypeDetector.cs" />
+    <Compile Include="MenuGenre.cs" />
+    <Compile Include="MenuItemArguments.cs" />
+    <Compile Include="MenuKind.cs" />
+    <Compile Include="MenuRenderingMode.cs" />
+    <Compile Include="MenuStripEx.cs" />
+    <Compile Include="MenuTarget.cs" />
+    <Compile Include="MenuTextTable.cs" />
+    <Compile Include="MenuUtility.cs" />
+    <Compile Include="MessageForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MessageForm.Designer.cs">
+      <DependentUpon>MessageForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MessageListenerWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MessageListenerWindow.Designer.cs">
+      <DependentUpon>MessageListenerWindow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ModalSetter.cs" />
+    <Compile Include="ModifiedDateComparer.cs" />
+    <Compile Include="NameDisplayTip.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NameDisplayTip.Designer.cs">
+      <DependentUpon>NameDisplayTip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NameTooLongException.cs" />
+    <Compile Include="NativeWindowClassNames.cs" />
+    <Compile Include="NavigationFailedEventArgs.cs" />
+    <Compile Include="NavigationLog.cs" />
+    <Compile Include="NavigationPane.cs" />
+    <Compile Include="NewGroupOrLibraryForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NewGroupOrLibraryForm.Designer.cs">
+      <DependentUpon>NewGroupOrLibraryForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NumericUpDownEx.cs" />
+    <Compile Include="OperatingSystem.cs" />
+    <Compile Include="OperationLogger.cs" />
+    <Compile Include="OperationLoggerForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OperationLoggerForm.Designer.cs">
+      <DependentUpon>OperationLoggerForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OperationLogItem.cs" />
+    <Compile Include="OperationSound.cs" />
+    <Compile Include="OptionCallbackKind.cs" />
+    <Compile Include="OptionControl.cs" />
+    <Compile Include="OptionDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OptionDialog.Designer.cs">
+      <DependentUpon>OptionDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="OptionDialogCallbackInfo.cs" />
+    <Compile Include="OptionDialogTab.cs" />
+    <Compile Include="OutlinedLabel.cs" />
+    <Compile Include="PathData.cs" />
+    <Compile Include="PathLabel.cs" />
+    <Compile Include="PathString.cs" />
+    <Compile Include="PathValidatingEventArg.cs" />
+    <Compile Include="PersistenceReader.cs" />
+    <Compile Include="PersistenceWriter.cs" />
+    <Compile Include="PictureInfoPanel.cs" />
+    <Compile Include="Plugin.cs" />
+    <Compile Include="PluginAboutForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PluginAboutForm.Designer.cs">
+      <DependentUpon>PluginAboutForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PluginAssembly.cs" />
+    <Compile Include="PluginEventInfo.cs" />
+    <Compile Include="PluginEvents.cs" />
+    <Compile Include="PluginInformation.cs" />
+    <Compile Include="PluginKey.cs" />
+    <Compile Include="PluginManager.cs" />
+    <Compile Include="PluginOptionEventArgs.cs" />
+    <Compile Include="PluginServer.cs" />
+    <Compile Include="PluginUtils.cs" />
+    <Compile Include="PluginView.cs" />
+    <Compile Include="PluginViewEventSource.cs" />
+    <Compile Include="PluginViewItem.cs" />
+    <Compile Include="PopupMenu.cs" />
+    <Compile Include="PopupMenuCommand.cs" />
+    <Compile Include="PopupMenuFactory.cs" />
+    <Compile Include="PopupMenuInfo.cs" />
+    <Compile Include="PopupMenuNode.cs" />
+    <Compile Include="PreviewAction.cs" />
+    <Compile Include="PreviewCommandBucket.cs" />
+    <Compile Include="PreviewCommandTarget.cs" />
+    <Compile Include="PreviewDataItem.cs" />
+    <Compile Include="PreviewDelayer.cs" />
+    <Compile Include="PreviewHelper.cs" />
+    <Compile Include="PreviewInfoBucket.cs" />
+    <Compile Include="PreviewOptions.cs" />
+    <Compile Include="PreviewProvider.cs" />
+    <Compile Include="PreviewSource.cs" />
+    <Compile Include="PreviewTip.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PreviewTip.Designer.cs">
+      <DependentUpon>PreviewTip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PreviewWaitingMode.cs" />
+    <Compile Include="PreviewWindowBucket.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="QAutoCompleteSource.cs" />
+    <Compile Include="QCancelEventArgs.cs" />
+    <Compile Include="QCheckedChangeEventArgs.cs" />
+    <Compile Include="QCommandBar.cs" />
+    <Compile Include="QCommandBar2nd.cs" />
+    <Compile Include="QCommandBarVertical.cs" />
+    <Compile Include="QConcurrent.cs" />
+    <Compile Include="QDragEventArgs.cs" />
+    <Compile Include="QEnvironment.cs" />
+    <Compile Include="QEventArgs.cs" />
+    <Compile Include="QExtensionMethods.cs" />
+    <Compile Include="QFolderViewMode.cs" />
+    <Compile Include="QGroupOpener.cs" />
+    <Compile Include="QHash.cs" />
+    <Compile Include="QHitTestInfo.cs" />
+    <Compile Include="QLinkLabel.cs" />
+    <Compile Include="QListViewItem.cs" />
+    <Compile Include="QManagementBar.cs" />
+    <Compile Include="QMath.cs" />
+    <Compile Include="QMediaEventArgs.cs" />
+    <Compile Include="QMenuItem.cs" />
+    <Compile Include="QMenuMouseEventArgs.cs" />
+    <Compile Include="QSecondViewBar.cs" />
+    <Compile Include="QTabControl.cs" />
+    <Compile Include="QTabItem.cs" />
+    <Compile Include="QTabItemWithView.cs" />
+    <Compile Include="QThirdViewBar.cs" />
+    <Compile Include="QTHorizontalExplorerBar.cs" />
+    <Compile Include="QTTabBarClass.cs" />
+    <Compile Include="QUIAutomation.cs" />
+    <Compile Include="Rebar.cs" />
+    <Compile Include="RecentFileListComparer.cs" />
+    <Compile Include="RecentFileManager.cs" />
+    <Compile Include="RecentTabManager.cs" />
+    <Compile Include="ReflectionUtil.cs" />
+    <Compile Include="RefreshProcessInfo.cs" />
+    <Compile Include="RegexLib.cs" />
+    <Compile Include="RegexProvider.cs" />
+    <Compile Include="RegisteredMessage.cs" />
+    <Compile Include="RegistryUtil.cs" />
+    <Compile Include="REGNAME.cs" />
+    <Compile Include="RegularExpressionException.cs" />
+    <Compile Include="RemoteObjectProvider.cs" />
+    <Compile Include="RenameDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RenameDialog.Designer.cs">
+      <DependentUpon>RenameDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RendererProvider.cs" />
+    <Compile Include="ReparsePoint.cs" />
+    <Compile Include="ReporterToMessageForm.cs" />
+    <Compile Include="ResolveOption.cs" />
+    <Compile Include="Resolver.cs" />
+    <Compile Include="ResourceCache.cs" />
+    <Compile Include="ResourceNames2.cs" />
+    <Compile Include="Resources_Image.cs" />
+    <Compile Include="Resources_String.cs" />
+    <Compile Include="RestorationData.cs" />
+    <Compile Include="RightClickedPostProcess.cs" />
+    <Compile Include="SafeGDIHandle.cs" />
+    <Compile Include="Scripting.cs" />
+    <Compile Include="ScriptingArgumentMaskTable.cs" />
+    <Compile Include="ScriptingCommand.cs" />
+    <Compile Include="ScriptingCommandInvokerProxy.cs" />
+    <Compile Include="ScriptingCommandTable.cs" />
+    <Compile Include="ScriptingDialogOptions.cs" />
+    <Compile Include="ScriptingFileOperations.cs" />
+    <Compile Include="ScriptingHelper.cs" />
+    <Compile Include="ScriptingObject.cs" />
+    <Compile Include="ScriptingRedirectClient.cs" />
+    <Compile Include="ScriptingRemoteClient.cs" />
+    <Compile Include="ScriptingRemoteObject.cs" />
+    <Compile Include="ScriptingRemoteServer.cs" />
+    <Compile Include="ScriptingSystemSound.cs" />
+    <Compile Include="ScriptingTextFileModes.cs" />
+    <Compile Include="ScriptingView.cs" />
+    <Compile Include="Scts.cs" />
+    <Compile Include="SettingSaver.cs" />
+    <Compile Include="SHDocVw\DShellWindowsEvents.cs" />
+    <Compile Include="SHDocVw\DShellWindowsEvents_Event.cs" />
+    <Compile Include="SHDocVw\DWebBrowserEvents2.cs" />
+    <Compile Include="SHDocVw\DWebBrowserEvents2_Event.cs" />
+    <Compile Include="SHDocVw\DWebBrowserEvents2_NavigateComplete2EventHandler.cs" />
+    <Compile Include="SHDocVw\DWebBrowserEvents2_NavigateErrorEventHandler.cs" />
+    <Compile Include="SHDocVw\IShellWindows.cs" />
+    <Compile Include="SHDocVw\IWebBrowser.cs" />
+    <Compile Include="SHDocVw\IWebBrowser2.cs" />
+    <Compile Include="SHDocVw\IWebBrowserApp.cs" />
+    <Compile Include="SHDocVw\ShellWindows.cs" />
+    <Compile Include="SHDocVw\tagREADYSTATE.cs" />
+    <Compile Include="SHDocVw\WebBrowser.cs" />
+    <Compile Include="Shell32\DShellFolderViewEvents.cs" />
+    <Compile Include="Shell32\DShellFolderViewEvents_BeginDragEventHandler.cs" />
+    <Compile Include="Shell32\DShellFolderViewEvents_EnumDoneEventHandler.cs" />
+    <Compile Include="Shell32\DShellFolderViewEvents_Event.cs" />
+    <Compile Include="Shell32\DShellFolderViewEvents_SelectionChangedEventHandler.cs" />
+    <Compile Include="Shell32\IShellFolderViewDual.cs" />
+    <Compile Include="Shell32\IShellFolderViewDual2.cs" />
+    <Compile Include="Shell32\IShellFolderViewDual3.cs" />
+    <Compile Include="Shell32\ShellFolderView.cs" />
+    <Compile Include="ShellChangeNotifier.cs" />
+    <Compile Include="ShellCleaner.cs" />
+    <Compile Include="ShellColors.cs" />
+    <Compile Include="ShellContextMenuVerb.cs" />
+    <Compile Include="ShellExtensionManager.cs" />
+    <Compile Include="ShellExtHelper.cs" />
+    <Compile Include="ShellFileNameComparer.cs" />
+    <Compile Include="ShellItem.cs" />
+    <Compile Include="ShellMRU.cs" />
+    <Compile Include="ShellNotifyInfo.cs" />
+    <Compile Include="ShellObjectFactory.cs" />
+    <Compile Include="ShellSettings.cs" />
+    <Compile Include="ShellUtils.cs" />
+    <Compile Include="ShrinkTimerModes.cs" />
+    <Compile Include="SlotDataType.cs" />
+    <Compile Include="StackDictionary.cs" />
+    <Compile Include="StaticVerbInvocation.cs" />
+    <Compile Include="StringResources.cs" />
+    <Compile Include="SubDirTip.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubDirTip.Designer.cs">
+      <DependentUpon>SubDirTip.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubFolderTipEventKind.cs" />
+    <Compile Include="SubFolderTipSource.cs" />
+    <Compile Include="Switch.cs" />
+    <Compile Include="SyncControl.cs" />
+    <Compile Include="SyncProcessInfo.cs" />
+    <Compile Include="System\Threading\Tasks\Schedulers\StaTaskScheduler.cs" />
+    <Compile Include="TabBarBase.cs" />
+    <Compile Include="TabBarPopupMenu.cs" />
+    <Compile Include="TabDrawingHelper.cs" />
+    <Compile Include="TabHorizontalPosition.cs" />
+    <Compile Include="TabLayoutChanges.cs" />
+    <Compile Include="TabLayoutChnagedEventArgs.cs" />
+    <Compile Include="TableLayoutPanelEx.cs" />
+    <Compile Include="TableTabItem.cs" />
+    <Compile Include="TabManagerBase.cs" />
+    <Compile Include="TabOrdering.cs" />
+    <Compile Include="TabPageEx.cs" />
+    <Compile Include="TabPopupMenu.cs" />
+    <Compile Include="TabStackMode.cs" />
+    <Compile Include="TabStatus.cs" />
+    <Compile Include="TabSwitchForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TabSwitchForm.Designer.cs">
+      <DependentUpon>TabSwitchForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="TargetView.cs" />
+    <Compile Include="TextBoxWithButton.cs" />
+    <Compile Include="ThirdPartyPluginNotAllowedException.cs" />
+    <Compile Include="ThreadMessageEventHandler.cs" />
+    <Compile Include="TipControlEventArgs.cs" />
+    <Compile Include="TipControlEventKind.cs" />
+    <Compile Include="TitleComparer.cs" />
+    <Compile Include="TokenReplacementResults.cs" />
+    <Compile Include="TokenReplacer.cs" />
+    <Compile Include="Toolbar.cs" />
+    <Compile Include="ToolbarImageHelper.cs" />
+    <Compile Include="ToolbarRenderer.cs" />
+    <Compile Include="ToolStripButtonSB.cs" />
+    <Compile Include="ToolStripDropDownButtonSB.cs" />
+    <Compile Include="ToolStripEx.cs" />
+    <Compile Include="ToolStripRendererHelper.cs" />
+    <Compile Include="ToolStripSearchBox.cs" />
+    <Compile Include="ToolStripSeparatorEx.cs" />
+    <Compile Include="ToolStripSplitDropDownButtonSB.cs" />
+    <Compile Include="ToolStripTextBoxLabel.cs" />
+    <Compile Include="ToolStripToolTipHelper.cs" />
+    <Compile Include="ToolStripTrackBar.cs" />
+    <Compile Include="TrashBinItemComparer.cs" />
+    <Compile Include="TreeViewEx.cs" />
+    <Compile Include="UniqueList.cs" />
+    <Compile Include="UpdateChecker.cs" />
+    <Compile Include="UpDownButtons.cs" />
+    <Compile Include="UpDownEventArgs.cs" />
+    <Compile Include="UserEventOption.cs" />
+    <Compile Include="UserEvents.cs" />
+    <Compile Include="ValueSelector.cs" />
+    <Compile Include="VerbSource.cs" />
+    <Compile Include="ViewColorManager.cs" />
+    <Compile Include="ViewIncrementalSelectionCollection.cs" />
+    <Compile Include="ViewScrollEventArgs.cs" />
+    <Compile Include="ViewSyncAction.cs" />
+    <Compile Include="ViewSynchronizationLevel.cs" />
+    <Compile Include="ViewSyncManager.cs" />
+    <Compile Include="VisualStyleElementState.cs" />
+    <Compile Include="WheelableTabControl.cs" />
+    <Compile Include="Win10MenuRenderer.cs" />
+    <Compile Include="Win11MenuRenderer.cs" />
+    <Compile Include="Win32Window.cs" />
+    <Compile Include="Win7MenuRenderer.cs" />
+    <Compile Include="Win8MenuRenderer.cs" />
+    <Compile Include="WindowCaptureManager.cs" />
+    <Compile Include="WindowCommandTranslator.cs" />
+    <Compile Include="WindowsFormsUtils.cs" />
+    <Compile Include="WindowSubclass.cs" />
+    <Compile Include="WindowUtil.cs" />
+    <Compile Include="WMCLOSEARG.cs" />
+    <Compile Include="XPMenuRenderer.cs" />
+    <Compile Include="XXHash32.cs" />
+    <Compile Include="XXHash64.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="BreadcrumbsAddressBar.resources" />
+    <EmbeddedResource Include="Breadcrumbs\Image10.resources" />
+    <EmbeddedResource Include="Breadcrumbs\Images7.resources" />
+    <EmbeddedResource Include="BusyForm.resources" />
+    <EmbeddedResource Include="ChooseTabDialog.resources" />
+    <EmbeddedResource Include="CommandEditorForm.resources" />
+    <EmbeddedResource Include="CreateLinkForm.resources" />
+    <EmbeddedResource Include="DynamicColorForm.resources" />
+    <EmbeddedResource Include="FileHashComputer.resources" />
+    <EmbeddedResource Include="FileRenameDialog.resources" />
+    <EmbeddedResource Include="IconPickDialog.resources" />
+    <EmbeddedResource Include="InputBox.resources" />
+    <EmbeddedResource Include="KeyboardShortcutFinder.resources" />
+    <EmbeddedResource Include="LabeledComboBox.resources" />
+    <EmbeddedResource Include="LabeledNumericUpDown.resources" />
+    <EmbeddedResource Include="MessageForm.resources" />
+    <EmbeddedResource Include="NewGroupOrLibraryForm.resources" />
+    <EmbeddedResource Include="OperationLoggerForm.resources" />
+    <EmbeddedResource Include="OptionControl.resources" />
+    <EmbeddedResource Include="OptionDialog.resources" />
+    <EmbeddedResource Include="PluginAboutForm.resources" />
+    <EmbeddedResource Include="RenameDialog.resources" />
+    <EmbeddedResource Include="Resources_Image.resources" />
+    <EmbeddedResource Include="Resources_String.resources" />
+    <EmbeddedResource Include="TabSwitchForm.resources" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="preview\mediapreviewcontrol.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

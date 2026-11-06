@@ -1,0 +1,12 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	enum LIBRARYOPTIONFLAGS
+	{
+		LOF_DEFAULT = 0,
+		LOF_PINNEDTONAVPANE = 1,
+		LOF_MASK_ALL = 1
+	}
+}

@@ -1,0 +1,14 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	[Flags]
+	enum CM_MASK
+	{
+		CM_MASK_WIDTH = 1,
+		CM_MASK_DEFAULTWIDTH = 2,
+		CM_MASK_IDEALWIDTH = 4,
+		CM_MASK_NAME = 8,
+		CM_MASK_STATE = 16
+	}
+}

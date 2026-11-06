@@ -1,0 +1,13 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	enum VPCOLORFLAGS
+	{
+		VPCF_TEXT = 1,
+		VPCF_BACKGROUND,
+		VPCF_SORTCOLUMN,
+		VPCF_SUBTEXT,
+		VPCF_TEXTBACKGROUND
+	}
+}

@@ -1,0 +1,17 @@
+﻿using System;
+
+namespace QTTabBarLib.Interop
+{
+	enum FOLDERVIEWMODE
+	{
+		FVM_AUTO = -1,
+		FVM_ICON = 1,
+		FVM_SMALLICON,
+		FVM_LIST,
+		FVM_DETAILS,
+		FVM_THUMBNAIL,
+		FVM_TILE,
+		FVM_THUMBSTRIP,
+		FVM_CONTENT
+	}
+}
