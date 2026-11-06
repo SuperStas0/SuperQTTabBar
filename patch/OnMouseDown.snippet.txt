@@ -1,0 +1,5 @@
+		if (e.Button == MouseButtons.Left && Control.ModifierKeys == (Keys.Shift | Keys.Control) && this.GetTabMouseOn() == null && (!this.PlusButton || !this.HitTestOnPlustButton(e.Location)))
+		{
+			TabColorRulesForm.ShowEditor(this);
+			return;
+		}
