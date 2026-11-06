@@ -28,7 +28,7 @@ namespace QTTabBarLib
 
 		public unsafe int GetBandWidth(int index)
 		{
-			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(REBARBANDINFO))];
+			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[1];
 			ptr->cbSize = sizeof(REBARBANDINFO);
 			ptr->fMask = 64;
 			PInvoke.SendMessage(this.Handle, 1052, index, (void*)ptr);
@@ -50,21 +50,21 @@ namespace QTTabBarLib
 
 		public unsafe int GetBorderWidth(int index)
 		{
-			RECT* ptr = stackalloc RECT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT))];
+			RECT* ptr = stackalloc RECT[1];
 			PInvoke.SendMessage(this.Handle, 1058, index, (void*)ptr);
 			return ptr->left;
 		}
 
 		public unsafe Padding GetMargins()
 		{
-			MARGINS* ptr = stackalloc MARGINS[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(MARGINS))];
+			MARGINS* ptr = stackalloc MARGINS[1];
 			PInvoke.SendMessage(this.Handle, 1064, null, (void*)ptr);
 			return new Padding(ptr->cxLeftWidth, ptr->cyTopHeight, ptr->cxRightWidth, ptr->cyBottomHeight);
 		}
 
 		public unsafe int GetTailingWidthOfBand(int index)
 		{
-			RECT* ptr = stackalloc RECT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT))];
+			RECT* ptr = stackalloc RECT[1];
 			PInvoke.SendMessage(this.Handle, 1033, index, (void*)ptr);
 			return this.Bounds.Width - ptr->right;
 		}

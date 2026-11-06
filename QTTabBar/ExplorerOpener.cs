@@ -412,7 +412,7 @@ namespace QTTabBarLib
 						}
 					}
 				}
-				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(EnumWindowsInfo))];
+				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[1];
 				EnumWndProc enumWndProc = new EnumWndProc(ExplorerOpener.enumWndProc_FirstMessageListenerWindow);
 				bool flag = !PInvoke.EnumWindows(enumWndProc, (void*)ptr) && Marshal.GetLastWin32Error() == 536870913;
 				GC.KeepAlive(enumWndProc);
@@ -475,7 +475,7 @@ namespace QTTabBarLib
 						}
 					}
 				}
-				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(EnumWindowsInfo))];
+				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[1];
 				EnumWndProc enumWndProc = new EnumWndProc(ExplorerOpener.enumWndProc_FirstMessageListenerWindow);
 				bool flag = !PInvoke.EnumWindows(enumWndProc, (void*)ptr) && Marshal.GetLastWin32Error() == 536870913;
 				GC.KeepAlive(enumWndProc);

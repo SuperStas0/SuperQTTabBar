@@ -13,7 +13,7 @@ namespace QTTabBarLib.Interop
 			{
 				strMsg = "null";
 			}
-			COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(COPYDATASTRUCT))];
+			COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[1];
 			ptr->lpData = Marshal.StringToCoTaskMemUni(strMsg);
 			ptr->cbData = (strMsg.Length + 1) * 2;
 			ptr->dwData = (IntPtr)data;
@@ -52,7 +52,7 @@ namespace QTTabBarLib.Interop
 			IntPtr intPtr = Marshal.AllocCoTaskMem(num + array.Length);
 			Marshal.StructureToPtr<InterProcComHeader>(structure, intPtr, false);
 			Marshal.Copy(array, 0, intPtr + num, array.Length);
-			COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(COPYDATASTRUCT))];
+			COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[1];
 			ptr->lpData = intPtr;
 			ptr->cbData = num + array.Length;
 			ptr->dwData = MCR.MAKELPARAM(message, 0);

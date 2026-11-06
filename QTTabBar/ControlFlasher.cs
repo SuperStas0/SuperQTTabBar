@@ -20,8 +20,8 @@ namespace QTTabBarLib
 
 		public void Flash(int interval, int times, Action finished)
 		{
-			Action __9__1;
-			Action __9__2;
+			Action __9__1 = null;
+			Action __9__2 = null;
 			Task.Factory.StartNew(delegate()
 			{
 				for (int i = 0; i < times; i++)

@@ -375,7 +375,7 @@ namespace QTTabBarLib
 
 		public unsafe void RefreshRebarBand()
 		{
-			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(REBARBANDINFO))];
+			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[1];
 			ptr->cbSize = sizeof(REBARBANDINFO);
 			ptr->fMask = 32;
 			int num = (int)PInvoke.SendMessage(this.hwndRebar, 1040, this.BandID, 0);
@@ -403,7 +403,7 @@ namespace QTTabBarLib
 					IntPtr windowLongPtr = PInvoke.GetWindowLongPtr(this.hwndRebar, GWL.HWNDPARENT);
 					if (windowLongPtr != IntPtr.Zero && PInvoke.IsWindow(windowLongPtr))
 					{
-						NMHDR* ptr = stackalloc NMHDR[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(NMHDR))];
+						NMHDR* ptr = stackalloc NMHDR[1];
 						ptr->hwndFrom = this.hwndRebar;
 						ptr->idFrom = (IntPtr)40965;
 						ptr->code = -831;
@@ -531,7 +531,7 @@ namespace QTTabBarLib
 		{
 			this.Dpi = dpiNew;
 			Action<Control> act = null;
-			Action<Control> __9__1;
+			Action<Control> __9__1 = null;
 			act = delegate(Control control)
 			{
 				IEnumerable<Control> enumerable = control.Controls.Cast<Control>();

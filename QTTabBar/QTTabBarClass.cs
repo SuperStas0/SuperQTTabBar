@@ -682,7 +682,7 @@ namespace QTTabBarLib
 			{
 				if (msg == 522)
 				{
-					MOUSEHOOKSTRUCTEX* ptr2 = stackalloc MOUSEHOOKSTRUCTEX[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(MOUSEHOOKSTRUCTEX))];
+					MOUSEHOOKSTRUCTEX* ptr2 = stackalloc MOUSEHOOKSTRUCTEX[1];
 					ptr2->mouseData = (int)((long)m.WParam & (long)((ulong)-65536));
 					ptr2->mhs.pt = new POINT(MCR.GET_POINT_LPARAM(m.LParam));
 					ptr2->mhs.hwnd = m.HWnd;
@@ -1001,7 +1001,7 @@ namespace QTTabBarLib
 			{
 				if (msg - 513 <= 1)
 				{
-					Point* ptr3 = stackalloc Point[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(Point))];
+					Point* ptr3 = stackalloc Point[1];
 					*ptr3 = MCR.GET_POINT_LPARAM(m.LParam);
 					int num = (int)PInvoke.SendMessage(this.travelToolbarWindowSubclass.Handle, 1093, null, (void*)ptr3);
 					bool canNavigateBackward = this.CurrentTab.NavigationLog.CanNavigateBackward;

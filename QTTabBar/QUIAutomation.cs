@@ -727,7 +727,7 @@ namespace QTTabBarLib
 				if ((hitTestInfo.fvm == FOLDERVIEWMODE.FVM_DETAILS || hitTestInfo.fvm == FOLDERVIEWMODE.FVM_LIST) && hitTestInfo.fRetrieveDisplayText)
 				{
 					IntPtr intPtr = Marshal.AllocCoTaskMem(520);
-					LVITEM* ptr = stackalloc LVITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVITEM))];
+					LVITEM* ptr = stackalloc LVITEM[1];
 					ptr->iItem = hitTestInfo.index;
 					ptr->pszText = intPtr;
 					ptr->cchTextMax = 260;

@@ -196,7 +196,7 @@ namespace QTTabBarLib
 
 		public unsafe int HitTest(IntPtr lParam)
 		{
-			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVHITTESTINFO))];
+			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[1];
 			ptr->pt.x = MCR.GET_X_LPARAM(lParam);
 			ptr->pt.y = MCR.GET_Y_LPARAM(lParam);
 			return (int)PInvoke.SendMessage(this.Handle, 4114, null, (void*)ptr);
@@ -205,7 +205,7 @@ namespace QTTabBarLib
 		public unsafe int HitTest(Point pnt)
 		{
 			PInvoke.MapWindowPoints(IntPtr.Zero, this.Handle, ref pnt, 1);
-			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVHITTESTINFO))];
+			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[1];
 			ptr->pt.x = pnt.X;
 			ptr->pt.y = pnt.Y;
 			return (int)PInvoke.SendMessage(this.Handle, 4114, null, (void*)ptr);
@@ -214,7 +214,7 @@ namespace QTTabBarLib
 		public unsafe int HitTestSubItem(Point pnt)
 		{
 			PInvoke.MapWindowPoints(IntPtr.Zero, this.Handle, ref pnt, 1);
-			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVHITTESTINFO))];
+			LVHITTESTINFO* ptr = stackalloc LVHITTESTINFO[1];
 			ptr->pt.x = pnt.X;
 			ptr->pt.y = pnt.Y;
 			PInvoke.SendMessage(this.Handle, 4153, null, (void*)ptr);
@@ -223,7 +223,7 @@ namespace QTTabBarLib
 
 		public unsafe Rectangle GetItemBounds(int iItem, int iSubItem = 0, ListViewItemPortion portion = ListViewItemPortion.Bounds, bool fClientCoordinates = false)
 		{
-			RECT* ptr = stackalloc RECT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT))];
+			RECT* ptr = stackalloc RECT[1];
 			ptr->left = (int)portion;
 			ptr->top = iSubItem;
 			if (iSubItem == 0)
@@ -250,7 +250,7 @@ namespace QTTabBarLib
 			if (intPtr != IntPtr.Zero)
 			{
 				int num = (int)PInvoke.SendMessage(intPtr, 4608, 0, 0);
-				int* ptr = stackalloc int[checked(unchecked((UIntPtr)num) * 4)];
+				int* ptr = stackalloc int[num * 4];
 				if (IntPtr.Zero != PInvoke.SendMessage(this.Handle, 4155, num, (void*)ptr))
 				{
 					int[] array = new int[num];
@@ -273,7 +273,7 @@ namespace QTTabBarLib
 			}
 			PInvoke.SendMessage(this.Handle, 11, 1, 0);
 			PInvoke.InvalidateRect(this.Handle, IntPtr.Zero, true);
-			SCROLLINFO* ptr = stackalloc SCROLLINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO))];
+			SCROLLINFO* ptr = stackalloc SCROLLINFO[1];
 			ptr->cbSize = sizeof(SCROLLINFO);
 			ptr->fMask = 7;
 			if (!PInvoke.GetScrollInfo(this.Handle, fVertical ? 1 : 0, ptr))
@@ -320,7 +320,7 @@ namespace QTTabBarLib
 
 		unsafe void SetFocus(int index)
 		{
-			LVITEM* ptr = stackalloc LVITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVITEM))];
+			LVITEM* ptr = stackalloc LVITEM[1];
 			ptr->mask = 8U;
 			ptr->stateMask = LVIS.FOCUSED;
 			ptr->state = LVIS.FOCUSED;
@@ -405,7 +405,7 @@ namespace QTTabBarLib
 
 		unsafe int GetLastItemInGrid(int focused, Keys key)
 		{
-			POINT* ptr = stackalloc POINT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(POINT))];
+			POINT* ptr = stackalloc POINT[1];
 			List<KeyValuePair<int, POINT>> list = new List<KeyValuePair<int, POINT>>();
 			POINT pntFocus = default(POINT);
 			for (int i = 0; i < this.ItemCount; i++)
@@ -446,8 +446,8 @@ namespace QTTabBarLib
 		{
 			checked
 			{
-				IntPtr* ptr = stackalloc IntPtr[unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr)];
-				Guid* ptr2 = stackalloc Guid[unchecked((UIntPtr)1) * (UIntPtr)sizeof(Guid)];
+				IntPtr* ptr = stackalloc IntPtr[1];
+				Guid* ptr2 = stackalloc Guid[1];
 				*ptr2 = COMGUIDS.IID_IVisualProperties;
 				PInvoke.SendMessage(this.Handle, 4285, (void*)ptr2, (void*)ptr);
 				IntPtr intPtr = *ptr;
@@ -499,7 +499,7 @@ namespace QTTabBarLib
 			{
 				if (bmp != null)
 				{
-					LVBKIMAGE* ptr = stackalloc LVBKIMAGE[unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVBKIMAGE)];
+					LVBKIMAGE* ptr = stackalloc LVBKIMAGE[1];
 					ptr->ulFlags = 805306368;
 					ptr->hbm = bmp.GetHbitmap(Color.Black);
 					if (IntPtr.Zero == PInvoke.SendMessage(this.Handle, 4234, null, (void*)ptr) && ptr->hbm != IntPtr.Zero)
@@ -510,7 +510,7 @@ namespace QTTabBarLib
 				}
 				else
 				{
-					LVBKIMAGE* ptr2 = stackalloc LVBKIMAGE[unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVBKIMAGE)];
+					LVBKIMAGE* ptr2 = stackalloc LVBKIMAGE[1];
 					ptr2->ulFlags = 268435456;
 					PInvoke.SendMessage(this.Handle, 4234, null, (void*)ptr2);
 				}
@@ -579,7 +579,7 @@ namespace QTTabBarLib
 		{
 			IntPtr hWnd = PInvoke.SendMessage(this.Handle, 4127, 0, 0);
 			int num = (int)PInvoke.SendMessage(hWnd, 4608, 0, 0);
-			HDITEM* ptr = stackalloc HDITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(HDITEM))];
+			HDITEM* ptr = stackalloc HDITEM[1];
 			ptr->mask = 4;
 			for (int i = 0; i < num; i++)
 			{
@@ -609,7 +609,7 @@ namespace QTTabBarLib
 		{
 			if (hwndHeader != IntPtr.Zero)
 			{
-				HDITEM* ptr = stackalloc HDITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(HDITEM))];
+				HDITEM* ptr = stackalloc HDITEM[1];
 				ptr->mask = 1;
 				int num = 0;
 				int num2 = (int)PInvoke.SendMessage(hwndHeader, 4608, 0, 0);
@@ -632,11 +632,11 @@ namespace QTTabBarLib
 				{
 					if (view == ListViewMode.Details)
 					{
-						POINT* ptr = stackalloc POINT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(POINT)];
+						POINT* ptr = stackalloc POINT[1];
 						PInvoke.SendMessage(this.Handle, 4137, null, (void*)ptr);
 						return ptr->y;
 					}
-					SCROLLINFO* ptr2 = stackalloc SCROLLINFO[unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO)];
+					SCROLLINFO* ptr2 = stackalloc SCROLLINFO[1];
 					ptr2->cbSize = sizeof(SCROLLINFO);
 					ptr2->fMask = 4;
 					if (PInvoke.GetScrollInfo(this.Handle, (view == ListViewMode.List) ? 0 : 1, ptr2))
@@ -652,7 +652,7 @@ namespace QTTabBarLib
 		{
 			get
 			{
-				SCROLLINFO* ptr = stackalloc SCROLLINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO))];
+				SCROLLINFO* ptr = stackalloc SCROLLINFO[1];
 				ptr->cbSize = sizeof(SCROLLINFO);
 				ptr->fMask = 7;
 				if (PInvoke.GetScrollInfo(this.Handle, (this.View == ListViewMode.List) ? 0 : 1, ptr))
@@ -712,7 +712,7 @@ namespace QTTabBarLib
 						IntPtr intPtr = PInvoke.SendMessage(this.Handle, 4127, 0, 0);
 						if (intPtr != IntPtr.Zero)
 						{
-							HDITEM* ptr2 = stackalloc HDITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(HDITEM))];
+							HDITEM* ptr2 = stackalloc HDITEM[1];
 							ptr2->mask = 5;
 							int num5 = (int)PInvoke.SendMessage(intPtr, 4608, 0, 0);
 							for (int i = 0; i < num5; i++)
@@ -721,7 +721,7 @@ namespace QTTabBarLib
 								this.columnFormatsCustomDraw.Add(ptr2->fmt);
 								this.columnWidthCustomDraw.Add(ptr2->cxy);
 							}
-							RECT* ptr3 = stackalloc RECT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT))];
+							RECT* ptr3 = stackalloc RECT[1];
 							PInvoke.SendMessage(intPtr, 4615, this.selectedColumnCustomDraw, (void*)ptr3);
 							Rectangle itemBounds = this.GetItemBounds(0, 0, ListViewItemPortion.Bounds, true);
 							this.rctSelectedColumn = new Rectangle(ptr3->left - this.scrollWidthCustomDraw, itemBounds.Y, ptr3->Width, itemBounds.Height);
@@ -739,8 +739,8 @@ namespace QTTabBarLib
 							{
 								return true;
 							}
-							LVITEM* ptr4 = stackalloc LVITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVITEM))];
-							void* value = stackalloc byte[(UIntPtr)520];
+							LVITEM* ptr4 = stackalloc LVITEM[1];
+							void* value = stackalloc byte[520];
 							ptr4->pszText = (IntPtr)value;
 							ptr4->cchTextMax = 260;
 							ptr4->iItem = num;

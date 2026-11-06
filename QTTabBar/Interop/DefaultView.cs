@@ -13,8 +13,8 @@ namespace QTTabBarLib.Interop
 			base.ExplorerHandle = explorerManager.ExplorerHandle;
 			this.ShellBrowser = explorerManager.ShellBrowser;
 			base.TargetView = TargetView.Default;
-			new ComAwareEventInfo(typeof(DWebBrowserEvents2_Event), "NavigateComplete2").AddEventHandler(explorerManager.Explorer, new DWebBrowserEvents2_NavigateComplete2EventHandler(this, (UIntPtr)ldftn(Explorer_NavigateComplete2)));
-			new ComAwareEventInfo(typeof(DWebBrowserEvents2_Event), "NavigateError").AddEventHandler(explorerManager.Explorer, new DWebBrowserEvents2_NavigateErrorEventHandler(this, (UIntPtr)ldftn(Explorer_NavigateError)));
+			new ComAwareEventInfo(typeof(DWebBrowserEvents2_Event), "NavigateComplete2").AddEventHandler(explorerManager.Explorer, new DWebBrowserEvents2_NavigateComplete2EventHandler(Explorer_NavigateComplete2));
+			new ComAwareEventInfo(typeof(DWebBrowserEvents2_Event), "NavigateError").AddEventHandler(explorerManager.Explorer, new DWebBrowserEvents2_NavigateErrorEventHandler(Explorer_NavigateError));
 		}
 
 		void Explorer_NavigateComplete2(object pDisp, ref object URL)

@@ -530,7 +530,7 @@ namespace QTTabBarLib
 			object obj = InstanceManager.syncObject;
 			lock (obj)
 			{
-				SyncProcessInfo* ptr = stackalloc SyncProcessInfo[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SyncProcessInfo))];
+				SyncProcessInfo* ptr = stackalloc SyncProcessInfo[1];
 				ptr->pid = (fExcludeCallingProcess ? PInvoke.GetCurrentProcessId() : 0);
 				ptr->message = Message.Create(IntPtr.Zero, message, wParam, lParam);
 				EnumWndProc enumWndProc = delegate(IntPtr hwnd, IntPtr lp)

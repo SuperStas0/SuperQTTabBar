@@ -22,7 +22,7 @@ namespace QTTabBarLib
 					shellView.GetWindow(out hwndShellView);
 					if (hwndShellView != IntPtr.Zero)
 					{
-						IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+						IntPtr* ptr = stackalloc IntPtr[1];
 						EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_ListView);
 						PInvoke.EnumChildWindows(hwndShellView, enumWndProcUnsafe, (void*)ptr);
 						GC.KeepAlive(enumWndProcUnsafe);
@@ -52,7 +52,7 @@ namespace QTTabBarLib
 				shellView.GetWindow(out hwndShellView);
 				if (hwndShellView != IntPtr.Zero)
 				{
-					IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+					IntPtr* ptr = stackalloc IntPtr[1];
 					EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_ListView);
 					PInvoke.EnumChildWindows(hwndShellView, enumWndProcUnsafe, (void*)ptr);
 					GC.KeepAlive(enumWndProcUnsafe);
@@ -131,7 +131,7 @@ namespace QTTabBarLib
 
 		public unsafe static IntPtr GetTravelToolbar(IntPtr hwndExplorer)
 		{
-			IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+			IntPtr* ptr = stackalloc IntPtr[1];
 			EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_TravelBand);
 			PInvoke.EnumChildWindows(hwndExplorer, enumWndProcUnsafe, (void*)ptr);
 			GC.KeepAlive(enumWndProcUnsafe);
@@ -145,7 +145,7 @@ namespace QTTabBarLib
 
 		public unsafe static IntPtr GetUpButtonToolbar(IntPtr hwndExplorer)
 		{
-			IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+			IntPtr* ptr = stackalloc IntPtr[1];
 			EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_UpBand);
 			PInvoke.EnumChildWindows(hwndExplorer, enumWndProcUnsafe, (void*)ptr);
 			GC.KeepAlive(enumWndProcUnsafe);
@@ -159,7 +159,7 @@ namespace QTTabBarLib
 
 		public unsafe static IntPtr GetAddressBandRoot(IntPtr hwndExplorer)
 		{
-			IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+			IntPtr* ptr = stackalloc IntPtr[1];
 			EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_AddressBandRoot);
 			PInvoke.EnumChildWindows(hwndExplorer, enumWndProcUnsafe, (void*)ptr);
 			GC.KeepAlive(enumWndProcUnsafe);
@@ -168,7 +168,7 @@ namespace QTTabBarLib
 
 		public unsafe static IntPtr GetSearchBox(IntPtr hwndExplorer)
 		{
-			IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+			IntPtr* ptr = stackalloc IntPtr[1];
 			EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_SearchBand);
 			PInvoke.EnumChildWindows(hwndExplorer, enumWndProcUnsafe, (void*)ptr);
 			GC.KeepAlive(enumWndProcUnsafe);
@@ -182,7 +182,7 @@ namespace QTTabBarLib
 
 		public unsafe static IntPtr GetBreadcrumbParent(IntPtr hwndExplorer)
 		{
-			IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+			IntPtr* ptr = stackalloc IntPtr[1];
 			EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(WindowUtil.callbackEnumChildProc_BreadcrumbParent);
 			PInvoke.EnumChildWindows(hwndExplorer, enumWndProcUnsafe, (void*)ptr);
 			GC.KeepAlive(enumWndProcUnsafe);
@@ -370,7 +370,7 @@ namespace QTTabBarLib
 
 		public unsafe static bool IsToolbarLocked(IntPtr hwndReBar)
 		{
-			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(REBARBANDINFO))];
+			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[1];
 			ptr->cbSize = sizeof(REBARBANDINFO);
 			ptr->fMask = 1;
 			return IntPtr.Zero != PInvoke.SendMessage(hwndReBar, 1052, null, (void*)ptr) && (ptr->fStyle & 256) != 0;
@@ -796,7 +796,7 @@ namespace QTTabBarLib
 
 		public unsafe static void SendKey(Keys key)
 		{
-			INPUT* ptr = stackalloc INPUT[checked(unchecked((UIntPtr)2) * (UIntPtr)sizeof(INPUT))];
+			INPUT* ptr = stackalloc INPUT[2];
 			INPUT* ptr2 = ptr;
 			ptr2->type = 1U;
 			ptr2->Union.ki = default(KEYBDINPUT);

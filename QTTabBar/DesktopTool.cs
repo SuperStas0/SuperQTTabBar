@@ -411,7 +411,7 @@ namespace QTTabBarLib
 						this.shellFolderView = (webBrowser.Document as ShellFolderView);
 						if (this.shellFolderView != null)
 						{
-							new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(this, (UIntPtr)ldftn(shellFolderView_SelectionChanged)));
+							new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(shellFolderView_SelectionChanged));
 						}
 					}
 					this.SubclassDesktop();
@@ -3655,8 +3655,8 @@ namespace QTTabBarLib
 			{
 				GroupManager.OnReorderFinished(this.ddmrGroups.Items);
 				this.lstGroupItems.Clear();
-				using (IEnumerator enumerator = this.ddmrGroups.Items.GetEnumerator())
 				{
+					IEnumerator enumerator = this.ddmrGroups.Items.GetEnumerator();
 					while (enumerator.MoveNext())
 					{
 						object obj = enumerator.Current;

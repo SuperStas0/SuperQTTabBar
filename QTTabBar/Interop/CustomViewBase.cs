@@ -419,13 +419,13 @@ namespace QTTabBarLib.Interop
 							Rectangle rct;
 							checked
 							{
-								ptr2 = stackalloc HDITEM[unchecked((UIntPtr)1) * (UIntPtr)sizeof(HDITEM)];
+								ptr2 = stackalloc HDITEM[1];
 								ptr2->mask = 6;
 								ptr2->cchTextMax = 260;
 								ptr2->pszText = Marshal.AllocCoTaskMem(520);
 								PInvoke.SendMessage(columnHeaderHandle, 4619, (void*)ptr->dwItemSpec, (void*)ptr2);
 								scalingForWindow = DpiManager.GetScalingForWindow(this.ListViewHandle);
-								RECT* ptr3 = stackalloc RECT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT)];
+								RECT* ptr3 = stackalloc RECT[1];
 								PInvoke.SendMessage(columnHeaderHandle, 4615, (void*)ptr->dwItemSpec, (void*)ptr3);
 								PInvoke.MapWindowPoints(columnHeaderHandle, IntPtr.Zero, ptr3, 2);
 								Rectangle rectangle = ptr3->ToRectangle();
@@ -2248,7 +2248,7 @@ namespace QTTabBarLib.Interop
 				IntPtr intPtr = this.Get7ScrollBar(this.ViewMode != FOLDERVIEWMODE.FVM_LIST);
 				if (intPtr != IntPtr.Zero)
 				{
-					SCROLLINFO* ptr = stackalloc SCROLLINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO))];
+					SCROLLINFO* ptr = stackalloc SCROLLINFO[1];
 					ptr->cbSize = sizeof(SCROLLINFO);
 					ptr->fMask = 7;
 					if (PInvoke.GetScrollInfo(intPtr, 2, ptr))
@@ -2289,7 +2289,7 @@ namespace QTTabBarLib.Interop
 			this.scrollPosSynchronizing = true;
 			if (this.VistaLayout)
 			{
-				RECT* ptr = stackalloc RECT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT))];
+				RECT* ptr = stackalloc RECT[1];
 				PInvoke.SendMessage(this.ListViewHandle, 4130, null, (void*)ptr);
 				if (this.compatibleView.View != ListViewMode.List)
 				{
@@ -2311,7 +2311,7 @@ namespace QTTabBarLib.Interop
 				IntPtr intPtr = this.Get7ScrollBar(fVertical);
 				if (intPtr != IntPtr.Zero)
 				{
-					SCROLLINFO* ptr2 = stackalloc SCROLLINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO))];
+					SCROLLINFO* ptr2 = stackalloc SCROLLINFO[1];
 					ptr2->cbSize = sizeof(SCROLLINFO);
 					ptr2->fMask = 7;
 					int num4 = e.NewValue;
@@ -2352,7 +2352,7 @@ namespace QTTabBarLib.Interop
 				IntPtr intPtr = this.Get7ScrollBar(fVertical);
 				if (intPtr != IntPtr.Zero)
 				{
-					SCROLLINFO* ptr = stackalloc SCROLLINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SCROLLINFO))];
+					SCROLLINFO* ptr = stackalloc SCROLLINFO[1];
 					ptr->cbSize = sizeof(SCROLLINFO);
 					ptr->fMask = 7;
 					if (PInvoke.GetScrollInfo(intPtr, 2, ptr))

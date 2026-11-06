@@ -3351,7 +3351,7 @@ namespace QTTabBarLib
 			Dictionary<Control, AnchorStyles> dic = new Dictionary<Control, AnchorStyles>();
 			List<Control> labledControls = new List<Control>();
 			Action<Control> unAnchor = null;
-			Action<Control> __9__3;
+			Action<Control> __9__3 = null;
 			unAnchor = delegate(Control c)
 			{
 				IDpiAwareObject dpiAwareObject = c as IDpiAwareObject;
@@ -6127,8 +6127,8 @@ namespace QTTabBarLib
 				if (treeNodeEx.Level == 1)
 				{
 					bool flag = false;
-					using (IEnumerator enumerator = treeNodeEx.Nodes.GetEnumerator())
 					{
+						IEnumerator enumerator = treeNodeEx.Nodes.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							if (((TreeNode)enumerator.Current).Checked)
@@ -8421,7 +8421,7 @@ namespace QTTabBarLib
 			using (RegistryKey registryKey = RegistryUtil.OpenUserRoot("Volatile", true, true))
 			{
 				registryKey.SetValue("OptionKeyCollapsedGroups", (from f in list
-				select f ? 1 : 0).ToArray<byte>());
+				select (byte)(f ? 1 : 0)).ToArray<byte>());
 			}
 		}
 
@@ -8917,7 +8917,7 @@ namespace QTTabBarLib
 			if (!string.IsNullOrWhiteSpace(this.optionControl.SearchText))
 			{
 				this.lstSearchResultCurrentSource = (from result in this.lstSearchResultSource
-				where this.optionControl.SearchText.Split(null, StringSplitOptions.RemoveEmptyEntries).All((string search) => result.HitText.IndexOf(search, StringComparison.OrdinalIgnoreCase) != -1)
+				where this.optionControl.SearchText.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).All((string search) => result.HitText.IndexOf(search, StringComparison.OrdinalIgnoreCase) != -1)
 				select result).ToList<OptionDialog.OptionSearchResultItem>();
 				this.dgvSearchResult.DataSource = this.lstSearchResultCurrentSource;
 				this.optionControl.ShowSearchResultPanel();
@@ -9041,8 +9041,8 @@ namespace QTTabBarLib
 			LabeledComboBox labeledComboBox = ctrlRoot as LabeledComboBox;
 			if (labeledComboBox != null)
 			{
-				using (IEnumerator enumerator = labeledComboBox.Items.GetEnumerator())
 				{
+					IEnumerator enumerator = labeledComboBox.Items.GetEnumerator();
 					while (enumerator.MoveNext())
 					{
 						object obj = enumerator.Current;
@@ -9056,8 +9056,8 @@ namespace QTTabBarLib
 				TreeView treeView = ctrlRoot as TreeView;
 				if (treeView != null)
 				{
-					using (IEnumerator enumerator = treeView.Nodes.GetEnumerator())
 					{
+						IEnumerator enumerator = treeView.Nodes.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							object obj2 = enumerator.Current;
@@ -9078,8 +9078,8 @@ namespace QTTabBarLib
 							lst.Add(new OptionDialog.OptionSearchResultItem(columnHeader.Text, odt, ctrlRoot));
 						}
 					}
-					using (IEnumerator enumerator = listView.Items.GetEnumerator())
 					{
+						IEnumerator enumerator = listView.Items.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							object obj4 = enumerator.Current;
@@ -9092,8 +9092,8 @@ namespace QTTabBarLib
 				ComboBox comboBox = ctrlRoot as ComboBox;
 				if (comboBox != null)
 				{
-					using (IEnumerator enumerator = comboBox.Items.GetEnumerator())
 					{
+						IEnumerator enumerator = comboBox.Items.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							object obj5 = enumerator.Current;
@@ -9105,8 +9105,8 @@ namespace QTTabBarLib
 				PluginView pluginView = ctrlRoot as PluginView;
 				if (pluginView != null)
 				{
-					using (IEnumerator enumerator = pluginView.Controls.GetEnumerator())
 					{
+						IEnumerator enumerator = pluginView.Controls.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							object obj6 = enumerator.Current;
@@ -10012,7 +10012,7 @@ namespace QTTabBarLib
 			{
 				if (flags != (OptionDialog.CollapsibleListView.UpdateGroupFlags)0)
 				{
-					LVGROUP* ptr = stackalloc LVGROUP[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVGROUP))];
+					LVGROUP* ptr = stackalloc LVGROUP[1];
 					ptr->cbSize = sizeof(LVGROUP);
 					ptr->mask = 0;
 					ptr->stateMask = 0;
@@ -10040,7 +10040,7 @@ namespace QTTabBarLib
 
 			unsafe bool isGroupCollapsed(OptionDialog.CollapsibleListView.CollapsibleListViewGroup clg)
 			{
-				LVGROUP* ptr = stackalloc LVGROUP[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(LVGROUP))];
+				LVGROUP* ptr = stackalloc LVGROUP[1];
 				ptr->cbSize = sizeof(LVGROUP);
 				ptr->mask = 4;
 				ptr->stateMask = 1;

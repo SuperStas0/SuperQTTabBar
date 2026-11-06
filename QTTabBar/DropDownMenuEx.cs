@@ -790,8 +790,8 @@ namespace QTTabBarLib
 				{
 					goto IL_195;
 				}
-				using (IEnumerator enumerator = this.Items.GetEnumerator())
 				{
+					IEnumerator enumerator = this.Items.GetEnumerator();
 					while (enumerator.MoveNext())
 					{
 						object obj = enumerator.Current;
@@ -938,8 +938,8 @@ namespace QTTabBarLib
 					{
 						goto IL_196;
 					}
-					using (IEnumerator enumerator = this.Items.GetEnumerator())
 					{
+						IEnumerator enumerator = this.Items.GetEnumerator();
 						while (enumerator.MoveNext())
 						{
 							object obj = enumerator.Current;
@@ -967,8 +967,8 @@ namespace QTTabBarLib
 				e.IsInputKey = true;
 				return;
 			}
-			using (IEnumerator enumerator = this.Items.GetEnumerator())
 			{
+				IEnumerator enumerator = this.Items.GetEnumerator();
 				while (enumerator.MoveNext())
 				{
 					object obj2 = enumerator.Current;

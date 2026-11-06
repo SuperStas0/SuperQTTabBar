@@ -34,7 +34,7 @@ namespace QTTabBarLib
 				{
 					try
 					{
-						STORAGE_DEVICE_NUMBER* ptr = stackalloc STORAGE_DEVICE_NUMBER[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(STORAGE_DEVICE_NUMBER))];
+						STORAGE_DEVICE_NUMBER* ptr = stackalloc STORAGE_DEVICE_NUMBER[1];
 						int num;
 						if (PInvoke.DeviceIoControl(intPtr, W32.IOCTL_STORAGE_GET_DEVICE_NUMBER, IntPtr.Zero, 0, (IntPtr)((void*)ptr), Marshal.SizeOf(typeof(STORAGE_DEVICE_NUMBER)), out num, IntPtr.Zero))
 						{

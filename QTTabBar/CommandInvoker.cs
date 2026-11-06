@@ -477,7 +477,7 @@ namespace QTTabBarLib
 								}
 								if (num == 1)
 								{
-									MSG* ptr = stackalloc MSG[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(MSG))];
+									MSG* ptr = stackalloc MSG[1];
 									while (PInvoke.PeekMessage(ptr, IntPtr.Zero, 49152, 65535, 1) != 0)
 									{
 										PInvoke.DispatchMessage(ptr);

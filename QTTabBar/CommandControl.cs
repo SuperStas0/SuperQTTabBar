@@ -419,8 +419,8 @@ namespace QTTabBarLib
 						}
 						else
 						{
-							using (IEnumerator enumerator = this.toolStrip.Items.GetEnumerator())
 							{
+								IEnumerator enumerator = this.toolStrip.Items.GetEnumerator();
 								while (enumerator.MoveNext())
 								{
 									object obj3 = enumerator.Current;

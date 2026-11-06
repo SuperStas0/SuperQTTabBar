@@ -22,8 +22,8 @@ namespace QTTabBarLib
 			{
 				if (this.sf != null)
 				{
-					VARIANT* ptr = stackalloc VARIANT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(VARIANT)];
-					VARIANT* ptr2 = stackalloc VARIANT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(VARIANT)];
+					VARIANT* ptr = stackalloc VARIANT[1];
+					VARIANT* ptr2 = stackalloc VARIANT[1];
 					IntPtr intPtr = ShellMethods.CreateIDL(x.IDLRealative);
 					IntPtr intPtr2 = ShellMethods.CreateIDL(y.IDLRealative);
 					try

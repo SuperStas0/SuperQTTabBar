@@ -420,7 +420,7 @@ namespace QTTabBarLib
 						columnManager.GetColumnCount(CM_ENUM_FLAGS.VISIBLE, out num2);
 						if (num2 > num)
 						{
-							PROPERTYKEY* ptr = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)num2) * (UIntPtr)sizeof(PROPERTYKEY))];
+							PROPERTYKEY* ptr = stackalloc PROPERTYKEY[num2];
 							if (MCR.SUCCEEDED(columnManager.GetColumns(CM_ENUM_FLAGS.VISIBLE, ptr, num2)))
 							{
 								ComExtensionMethods.SortCore(shellView, ptr[num], direction);
@@ -486,7 +486,7 @@ namespace QTTabBarLib
 					{
 						int num;
 						columnManager.GetColumnCount(CM_ENUM_FLAGS.VISIBLE, out num);
-						PROPERTYKEY* ptr = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)num) * (UIntPtr)sizeof(PROPERTYKEY))];
+						PROPERTYKEY* ptr = stackalloc PROPERTYKEY[num];
 						if (MCR.SUCCEEDED(columnManager.GetColumns(CM_ENUM_FLAGS.VISIBLE, ptr, num)))
 						{
 							for (int i = 0; i < num; i++)
@@ -562,7 +562,7 @@ namespace QTTabBarLib
 						columnManager.GetColumnCount(CM_ENUM_FLAGS.VISIBLE, out num2);
 						if (-1 < num && num < num2)
 						{
-							PROPERTYKEY* ptr = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)num2) * (UIntPtr)sizeof(PROPERTYKEY))];
+							PROPERTYKEY* ptr = stackalloc PROPERTYKEY[num2];
 							if (MCR.SUCCEEDED(columnManager.GetColumns(CM_ENUM_FLAGS.VISIBLE, ptr, num2)))
 							{
 								int i = 0;
@@ -586,7 +586,7 @@ namespace QTTabBarLib
 					}
 					else if (ShellUtils.TryGetPropertyKey(strColumn, out propertykey))
 					{
-						PROPERTYKEY* ptr2 = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(PROPERTYKEY))];
+						PROPERTYKEY* ptr2 = stackalloc PROPERTYKEY[1];
 						*ptr2 = propertykey;
 						if (MCR.SUCCEEDED(columnManager.GetColumnInfo(ptr2, ref cm_COLUMNINFO)))
 						{
@@ -619,7 +619,7 @@ namespace QTTabBarLib
 							columnManager.GetColumnCount(CM_ENUM_FLAGS.VISIBLE, out num2);
 							if ((num == -1 && num2 > 0) || num2 > num)
 							{
-								PROPERTYKEY* ptr = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)num2) * (UIntPtr)sizeof(PROPERTYKEY))];
+								PROPERTYKEY* ptr = stackalloc PROPERTYKEY[num2];
 								if (MCR.SUCCEEDED(columnManager.GetColumns(CM_ENUM_FLAGS.VISIBLE, ptr, num2)))
 								{
 									for (int i = 0; i < num2; i++)
@@ -640,7 +640,7 @@ namespace QTTabBarLib
 					}
 					else if (ShellUtils.TryGetPropertyKey(strColumn, out propertykey))
 					{
-						PROPERTYKEY* ptr2 = stackalloc PROPERTYKEY[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(PROPERTYKEY))];
+						PROPERTYKEY* ptr2 = stackalloc PROPERTYKEY[1];
 						*ptr2 = propertykey;
 						columnManager.SetColumnInfo(ptr2, ref structure);
 					}
@@ -754,7 +754,7 @@ namespace QTTabBarLib
 					sortColumns = new SORTCOLUMN[0];
 					return 0;
 				}
-				SORTCOLUMN* rgSortColumns = stackalloc SORTCOLUMN[checked(unchecked((UIntPtr)num2) * (UIntPtr)sizeof(SORTCOLUMN))];
+				SORTCOLUMN* rgSortColumns = stackalloc SORTCOLUMN[num2];
 				num = folderView2.GetSortColumns(rgSortColumns, num2);
 				if (MCR.SUCCEEDED(num))
 				{

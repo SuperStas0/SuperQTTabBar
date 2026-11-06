@@ -58,7 +58,7 @@ namespace QTTabBarLib
 
 		public unsafe IntPtr HitTest(IntPtr lParam, out int flags)
 		{
-			TVHITTESTINFO* ptr = stackalloc TVHITTESTINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(TVHITTESTINFO))];
+			TVHITTESTINFO* ptr = stackalloc TVHITTESTINFO[1];
 			ptr->pt = new POINT(MCR.GET_POINT_LPARAM(lParam));
 			IntPtr result = PInvoke.SendMessage(this.Handle, 4369, null, (void*)ptr);
 			flags = ptr->flags;
@@ -101,7 +101,7 @@ namespace QTTabBarLib
 				stack.Push(hitem);
 			}
 			while ((hitem = PInvoke.SendMessage(this.Handle, 4362, (IntPtr)3, hitem)) != IntPtr.Zero);
-			TVITEM* ptr = stackalloc TVITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(TVITEM))];
+			TVITEM* ptr = stackalloc TVITEM[1];
 			ptr->mask = 4;
 			int num = 0;
 			while (stack.Count > 0)

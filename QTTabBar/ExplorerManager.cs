@@ -6153,9 +6153,9 @@ namespace QTTabBarLib
 				{
 					if (this.shellFolderView != null)
 					{
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(this, (UIntPtr)ldftn(shellFolderView_SelectionChanged)));
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "BeginDrag").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_BeginDragEventHandler(this, (UIntPtr)ldftn(shellFolderView_BeginDrag)));
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "EnumDone").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_EnumDoneEventHandler(this, (UIntPtr)ldftn(shellFolderView_EnumDone)));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(shellFolderView_SelectionChanged));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "BeginDrag").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_BeginDragEventHandler(shellFolderView_BeginDrag));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "EnumDone").RemoveEventHandler(this.shellFolderView, new DShellFolderViewEvents_EnumDoneEventHandler(shellFolderView_EnumDone));
 						Marshal.FinalReleaseComObject(this.shellFolderView);
 						this.shellFolderView = null;
 					}
@@ -6168,9 +6168,9 @@ namespace QTTabBarLib
 					}
 					if (this.shellFolderView != null)
 					{
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(this, (UIntPtr)ldftn(shellFolderView_SelectionChanged)));
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "BeginDrag").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_BeginDragEventHandler(this, (UIntPtr)ldftn(shellFolderView_BeginDrag)));
-						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "EnumDone").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_EnumDoneEventHandler(this, (UIntPtr)ldftn(shellFolderView_EnumDone)));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "SelectionChanged").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_SelectionChangedEventHandler(shellFolderView_SelectionChanged));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "BeginDrag").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_BeginDragEventHandler(shellFolderView_BeginDrag));
+						new ComAwareEventInfo(typeof(DShellFolderViewEvents_Event), "EnumDone").AddEventHandler(this.shellFolderView, new DShellFolderViewEvents_EnumDoneEventHandler(shellFolderView_EnumDone));
 						if (this.View.VistaLayout && Config.Bool(Scts.AlwaysColumnHeader))
 						{
 							this.shellFolderView.FolderFlags &= 4269801471U;
@@ -6664,7 +6664,7 @@ namespace QTTabBarLib
 				else
 				{
 					bool flag2 = false;
-					Func<QTabItem, bool> __9__10;
+					Func<QTabItem, bool> __9__10 = null;
 					foreach (TabBarBase tabBarBase in this.Toolbars.TabBars)
 					{
 						IEnumerable<QTabItem> items = tabBarBase.TabManager.Items;
@@ -6696,7 +6696,7 @@ namespace QTTabBarLib
 				return true;
 			case BarCommand.ActivateTabByID:
 			{
-				Func<QTabItem, bool> __9__8;
+				Func<QTabItem, bool> __9__8 = null;
 				foreach (TabBarBase tabBarBase2 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items2 = tabBarBase2.TabManager.Items;
@@ -7091,7 +7091,7 @@ namespace QTTabBarLib
 						return true;
 					}
 				}
-				Func<QTabItem, bool> __9__5;
+				Func<QTabItem, bool> __9__5 = null;
 				foreach (TabBarBase tabBarBase3 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items3 = tabBarBase3.TabManager.Items;
@@ -7204,7 +7204,7 @@ namespace QTTabBarLib
 			case BarCommand.ClipboardAllTabPathsUNC:
 				if (info.TargetView == TargetView.None)
 				{
-					Func<QTabItem, string> __9__12;
+					Func<QTabItem, string> __9__12 = null;
 					ShellMethods.SetStringClipboard(this.Toolbars.TabBars.SelectMany(delegate(TabBarBase tabBar)
 					{
 						IEnumerable<QTabItem> items8 = tabBar.TabManager.Items;
@@ -7396,7 +7396,7 @@ namespace QTTabBarLib
 					}
 					info.Int = focusedTabBar2.TabManager.ActiveTab.ID;
 				}
-				Func<QTabItem, bool> __9__9;
+				Func<QTabItem, bool> __9__9 = null;
 				foreach (TabBarBase tabBarBase4 in this.Toolbars.TabBars)
 				{
 					IEnumerable<QTabItem> items4 = tabBarBase4.TabManager.Items;
@@ -7877,7 +7877,7 @@ namespace QTTabBarLib
 					{
 						QTabItem qtabItem4 = null;
 						TabBarBase tabBarBase5 = null;
-						Func<QTabItem, bool> __9__7;
+						Func<QTabItem, bool> __9__7 = null;
 						foreach (TabBarBase tabBarBase6 in this.Toolbars.TabBars)
 						{
 							IEnumerable<QTabItem> items5 = tabBarBase6.TabManager.Items;
@@ -7979,7 +7979,7 @@ namespace QTTabBarLib
 				}
 				else
 				{
-					Func<QTabItem, bool> __9__6;
+					Func<QTabItem, bool> __9__6 = null;
 					foreach (TabBarBase tabBarBase7 in this.Toolbars.TabBars)
 					{
 						IEnumerable<QTabItem> items6 = tabBarBase7.TabManager.Items;
@@ -8073,7 +8073,7 @@ namespace QTTabBarLib
 				return true;
 			}
 			bool flag8 = false;
-			Func<QTabItem, bool> __9__13;
+			Func<QTabItem, bool> __9__13 = null;
 			foreach (TabBarBase tabBarBase8 in this.Toolbars.TabBars)
 			{
 				IEnumerable<QTabItem> items7 = tabBarBase8.TabManager.Items;
@@ -8177,7 +8177,7 @@ namespace QTTabBarLib
 			ExplorerManager.__c__DisplayClass221_1 CS___8__locals2 = new ExplorerManager.__c__DisplayClass221_1();
 			CS___8__locals2.tab = null;
 			TabBarBase tabBarBase = null;
-			Func<QTabItem, bool> __9__0;
+			Func<QTabItem, bool> __9__0 = null;
 			foreach (TabBarBase tabBarBase2 in this.Toolbars.TabBars)
 			{
 				ExplorerManager.__c__DisplayClass221_1 CS___8__locals3 = CS___8__locals2;
@@ -9990,10 +9990,10 @@ namespace QTTabBarLib
 			int num;
 			checked
 			{
-				ptr = stackalloc REBARBANDINFO[unchecked((UIntPtr)1) * (UIntPtr)sizeof(REBARBANDINFO)];
+				ptr = stackalloc REBARBANDINFO[1];
 				ptr->cbSize = sizeof(REBARBANDINFO);
 				ptr->fMask = 272;
-				ptr2 = stackalloc RECT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT)];
+				ptr2 = stackalloc RECT[1];
 				num = (int)PInvoke.SendMessage(hwndRebar, 1036, IntPtr.Zero, IntPtr.Zero);
 			}
 			for (int i = 0; i < num; i++)
@@ -13413,7 +13413,7 @@ namespace QTTabBarLib
 
 			public void AllExtraCustomViews(Action<ExtraView> action)
 			{
-				Action<QTabItemWithView> __9__1;
+				Action<QTabItemWithView> __9__1 = null;
 				this.AllTabAvailableExtraViewBar(delegate(QSecondViewBar bar)
 				{
 					IEnumerable<QTabItemWithView> enumerable = bar.TabManager.Items.OfType<QTabItemWithView>();

@@ -183,7 +183,7 @@ namespace QTTabBarLib
 			if (input != null)
 			{
 				return (from b in input
-				select b ? 1 : 0).ToArray<byte>();
+				select (byte)(b ? 1 : 0)).ToArray<byte>();
 			}
 			return null;
 		}

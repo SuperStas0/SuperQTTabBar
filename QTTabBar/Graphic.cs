@@ -594,7 +594,7 @@ namespace QTTabBarLib
 				IntPtr intPtr = PInvoke.LoadLibraryEx(PathString.ExpandEnvironmentVariables(path), IntPtr.Zero, 34);
 				if (intPtr != IntPtr.Zero)
 				{
-					ExtractIconData* ptr = stackalloc ExtractIconData[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(ExtractIconData))];
+					ExtractIconData* ptr = stackalloc ExtractIconData[1];
 					ptr->Index = index;
 					ptr->counter = 0;
 					try

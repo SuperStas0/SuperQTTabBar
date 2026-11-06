@@ -93,7 +93,7 @@ namespace QTTabBarLib
 			if (list != null)
 			{
 				string text = ShellMethods.MakeZeroDelimitedStrings(list);
-				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(EnumWindowsInfo))];
+				EnumWindowsInfo* ptr = stackalloc EnumWindowsInfo[1];
 				ptr->cbData = text.Length * 2;
 				ptr->pid = PInvoke.GetCurrentProcessId();
 				ptr->ptr = Marshal.StringToCoTaskMemUni(text);

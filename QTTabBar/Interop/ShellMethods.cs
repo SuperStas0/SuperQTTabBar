@@ -1295,7 +1295,7 @@ namespace QTTabBarLib.Interop
 						IContextMenu contextMenu = obj as IContextMenu;
 						if (contextMenu != null)
 						{
-							CMINVOKECOMMANDINFO* ptr = stackalloc CMINVOKECOMMANDINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(CMINVOKECOMMANDINFO))];
+							CMINVOKECOMMANDINFO* ptr = stackalloc CMINVOKECOMMANDINFO[1];
 							ptr->cbSize = Marshal.SizeOf(typeof(CMINVOKECOMMANDINFO));
 							ptr->hwnd = hwnd;
 							ptr->lpVerb = Marshal.StringToCoTaskMemAnsi("properties");

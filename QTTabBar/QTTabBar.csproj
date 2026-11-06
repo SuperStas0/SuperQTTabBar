@@ -5,6 +5,7 @@
 </ItemGroup>
   <PropertyGroup>
 	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	<LangVersion>latest</LangVersion>
 	<SignAssembly>true</SignAssembly>
 	<DelaySign>true</DelaySign>
 	<AssemblyOriginatorKeyFile>QTTabBar.pub</AssemblyOriginatorKeyFile>

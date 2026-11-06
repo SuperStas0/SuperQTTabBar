@@ -9,7 +9,7 @@ namespace QTTabBarLib
 	{
 		public unsafe int HitTest(Point pnt)
 		{
-			WheelableTabControl.TCHITTESTINFO* ptr = stackalloc WheelableTabControl.TCHITTESTINFO[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(WheelableTabControl.TCHITTESTINFO))];
+			WheelableTabControl.TCHITTESTINFO* ptr = stackalloc WheelableTabControl.TCHITTESTINFO[1];
 			ptr->pt = pnt;
 			return (int)PInvoke.SendMessage(base.Handle, 4877, null, (void*)ptr);
 		}

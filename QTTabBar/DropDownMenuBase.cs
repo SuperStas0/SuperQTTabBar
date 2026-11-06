@@ -126,8 +126,8 @@ namespace QTTabBarLib
 						{
 							goto IL_2B9;
 						}
-						using (IEnumerator enumerator = this.Items.GetEnumerator())
 						{
+							IEnumerator enumerator = this.Items.GetEnumerator();
 							while (enumerator.MoveNext())
 							{
 								object obj = enumerator.Current;

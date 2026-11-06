@@ -1065,7 +1065,7 @@ namespace QTTabBarLib
 							IntPtr hWnd;
 							if (ExplorerOpener.PerformAndGet(shellItem.AsArray<ItemIDList>(), out hWnd, this.TargetView))
 							{
-								COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(COPYDATASTRUCT))];
+								COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[1];
 								ptr->lpData = intPtr;
 								ptr->cbData = cbData;
 								ptr->dwData = MCR.MAKELPARAM(7, (int)this.TargetView);

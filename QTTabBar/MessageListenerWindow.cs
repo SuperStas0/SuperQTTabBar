@@ -170,7 +170,7 @@ namespace QTTabBarLib
 						IntPtr intPtr4 = ptr[sizeof(IntPtr) / sizeof(IntPtr)];
 						if (intPtr3 != IntPtr.Zero)
 						{
-							ShellNotifyInfo* ptr2 = stackalloc ShellNotifyInfo[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(ShellNotifyInfo))];
+							ShellNotifyInfo* ptr2 = stackalloc ShellNotifyInfo[1];
 							ptr2->pidl1 = intPtr3;
 							ptr2->pidl2 = intPtr4;
 							ptr2->lEvent = num;

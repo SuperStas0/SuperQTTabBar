@@ -8,7 +8,7 @@ namespace QTTabBarLib.Interop
 		{
 			if (hwndHeader != IntPtr.Zero)
 			{
-				HDITEM* ptr = stackalloc HDITEM[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(HDITEM))];
+				HDITEM* ptr = stackalloc HDITEM[1];
 				ptr->mask = 1;
 				int num = 0;
 				int num2 = (int)PInvoke.SendMessage(hwndHeader, 4608, 0, 0);

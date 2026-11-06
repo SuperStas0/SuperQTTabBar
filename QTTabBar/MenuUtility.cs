@@ -1071,7 +1071,7 @@ namespace QTTabBarLib
 			folderDropDownMenu.ItemRightClicked += ep.ItemRightClickEventHandler;
 			folderDropDownMenu.ImageList = Graphic.ImageList;
 			folderDropDownMenu.Items.Add(new ToolStripMenuItem());
-			folderDropDownMenu.ItemClicked += ((ep.alternateItemClickedEventHandler == null) ? new ToolStripItemClickedEventHandler(null, ldftn(virtualDirectory_DropDownItemClicked)) : ep.alternateItemClickedEventHandler).Invoke;
+			folderDropDownMenu.ItemClicked += ((ep.alternateItemClickedEventHandler == null) ? new ToolStripItemClickedEventHandler(virtualDirectory_DropDownItemClicked) : ep.alternateItemClickedEventHandler).Invoke;
 			folderDropDownMenu.DirectoryItemClicked += ep.alternateItemClickedEventHandler;
 			folderDropDownMenu.ReorderFinished += MenuUtility.virtualDirectory_ReorderFinished;
 			folderDropDownMenu.Opening += MenuUtility.virtualDirectoryDropDown_Opening;

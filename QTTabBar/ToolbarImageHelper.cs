@@ -100,9 +100,9 @@ namespace QTTabBarLib
 					REBARBANDINFO* ptr3;
 					checked
 					{
-						ptr = stackalloc RECT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT)];
-						ptr2 = stackalloc RECT[unchecked((UIntPtr)1) * (UIntPtr)sizeof(RECT)];
-						ptr3 = stackalloc REBARBANDINFO[unchecked((UIntPtr)1) * (UIntPtr)sizeof(REBARBANDINFO)];
+						ptr = stackalloc RECT[1];
+						ptr2 = stackalloc RECT[1];
+						ptr3 = stackalloc REBARBANDINFO[1];
 						ptr3->cbSize = sizeof(REBARBANDINFO);
 						ptr3->fMask = 1;
 					}

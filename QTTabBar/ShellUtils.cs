@@ -210,7 +210,7 @@ namespace QTTabBarLib
 					IShellFolder2 shellFolder2 = shellFolder as IShellFolder2;
 					if (shellFolder2 != null)
 					{
-						SHELLDETAILS* ptr = stackalloc SHELLDETAILS[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(SHELLDETAILS))];
+						SHELLDETAILS* ptr = stackalloc SHELLDETAILS[1];
 						StringBuilder stringBuilder = new StringBuilder(260);
 						int num = 0;
 						while (MCR.SUCCEEDED(shellFolder2.GetDetailsOf(IntPtr.Zero, num, ptr)) && num < 500)

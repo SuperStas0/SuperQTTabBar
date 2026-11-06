@@ -32,8 +32,8 @@ namespace QTTabBarLib
 					this.fChecked = value;
 					if (this.fChecked)
 					{
-						using (IEnumerator enumerator = base.Controls.GetEnumerator())
 						{
+							IEnumerator enumerator = base.Controls.GetEnumerator();
 							while (enumerator.MoveNext())
 							{
 								object obj = enumerator.Current;

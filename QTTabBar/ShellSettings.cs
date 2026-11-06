@@ -76,7 +76,7 @@ namespace QTTabBarLib
 		{
 			get
 			{
-				int* ptr = stackalloc int[(UIntPtr)4];
+				int* ptr = stackalloc int[4];
 				if (PInvoke.SystemParametersInfo(SPI.GETMENUSHOWDELAY, 0, (void*)ptr, 0) != 0)
 				{
 					return *ptr;

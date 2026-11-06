@@ -825,7 +825,7 @@ namespace QTTabBarLib
 			Duration duration = new Duration(TimeSpan.FromMilliseconds(150.0));
 			DoubleAnimation doubleAnimation = new DoubleAnimation((double)(fNoOut ? 0 : 1), 0.0, duration);
 			doubleAnimation.BeginTime = new TimeSpan?(TimeSpan.FromMilliseconds((double)beginTime));
-			EventHandler __9__1;
+			EventHandler __9__1 = null;
 			doubleAnimation.Completed += delegate(object s, EventArgs e)
 			{
 				if (actionTo == MediaPreviewControl.PlayerAction.Play)

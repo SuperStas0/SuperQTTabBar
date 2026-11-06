@@ -178,7 +178,7 @@ namespace QTTabBarLib.Interop
 		{
 			if (this.NavigationPaneEnabled && this.hwndBrowser != IntPtr.Zero)
 			{
-				IntPtr* ptr = stackalloc IntPtr[checked(unchecked((UIntPtr)1) * (UIntPtr)sizeof(IntPtr))];
+				IntPtr* ptr = stackalloc IntPtr[1];
 				EnumWndProcUnsafe enumWndProcUnsafe = new EnumWndProcUnsafe(ExplorerBrowser.callbackEnumChildProc_NavigationPane);
 				PInvoke.EnumChildWindows(this.hwndBrowser, enumWndProcUnsafe, (void*)ptr);
 				GC.KeepAlive(enumWndProcUnsafe);

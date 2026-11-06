@@ -532,7 +532,7 @@ namespace QTTabBarLib
 						{
 							int num = 1;
 							int num2 = buffer.Length;
-							DetectEncodingInfo* ptr = stackalloc DetectEncodingInfo[checked(unchecked((UIntPtr)num) * (UIntPtr)sizeof(DetectEncodingInfo))];
+							DetectEncodingInfo* ptr = stackalloc DetectEncodingInfo[num];
 							try
 							{
 								fixed (byte[] array = buffer)

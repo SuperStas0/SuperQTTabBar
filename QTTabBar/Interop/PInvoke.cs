@@ -17,6 +17,16 @@ namespace QTTabBarLib.Interop
 		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 		public unsafe static extern IntPtr SendMessage(IntPtr hWnd, int Msg, void* wParam, void* lParam);
 
+		public unsafe static IntPtr SendMessage(IntPtr hWnd, int Msg, int wParam, void* lParam)
+		{
+			return PInvoke.SendMessage(hWnd, Msg, (IntPtr)wParam, (IntPtr)lParam);
+		}
+
+		public unsafe static IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, void* lParam)
+		{
+			return PInvoke.SendMessage(hWnd, Msg, wParam, (IntPtr)lParam);
+		}
+
 		public static IntPtr SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam)
 		{
 			return PInvoke.SendMessage(hWnd, Msg, (IntPtr)wParam, (IntPtr)lParam);
