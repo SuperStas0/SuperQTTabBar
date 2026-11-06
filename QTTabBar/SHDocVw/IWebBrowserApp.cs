@@ -15,7 +15,6 @@ namespace SHDocVw
 		void _VtblGap1_29();
 
 		[DispId(0)]
-		[IndexerName("Name")]
 		string Name { [DispId(0)] [MethodImpl(MethodImplOptions.InternalCall)] [return: MarshalAs(UnmanagedType.BStr)] get; }
 	}
 }

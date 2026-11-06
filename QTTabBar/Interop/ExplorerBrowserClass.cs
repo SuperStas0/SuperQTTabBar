@@ -8,7 +8,5 @@ namespace QTTabBarLib.Interop
 	[ComImport]
 	class ExplorerBrowserClass
 	{
-		[MethodImpl(MethodImplOptions.InternalCall)]
-		public extern ExplorerBrowserClass();
 	}
 }

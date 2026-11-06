@@ -10,7 +10,5 @@ namespace QTTabBarLib.Interop
 	[ComImport]
 	class DragDropHelper
 	{
-		[MethodImpl(MethodImplOptions.InternalCall)]
-		public extern DragDropHelper();
 	}
 }
