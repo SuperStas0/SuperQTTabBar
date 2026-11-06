@@ -709,8 +709,9 @@ namespace QTTabBarLib
 			{
 				text += "\r\n";
 			}
-			foreach (string text2 in args)
+			foreach (string text2Item in args)
 			{
+				string text2 = text2Item;
 				if (options.HasFlag(ArgumentConcatenationOptions.DoubleQuoted))
 				{
 					text2 = "\"" + text2 + "\"";

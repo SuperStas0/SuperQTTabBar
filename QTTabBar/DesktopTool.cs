@@ -3528,7 +3528,7 @@ namespace QTTabBarLib
 							PopupMenuCommand.ForceRename,
 							PopupMenuCommand.RemoveThis
 						};
-						array[1] = ((qmenuItem.ImageKey != "folder") ? 13 : 117);
+						array[1] = (PopupMenuCommand)((qmenuItem.ImageKey != "folder") ? 13 : 117);
 						commands = array;
 					}
 					else if (DesktopTool.MenuGenreIsDesktopContentsExTitles(qmenuItem.Genre))
@@ -6595,7 +6595,7 @@ namespace QTTabBarLib
 						using (ShellItem desktop = ShellItem.Desktop)
 						{
 							result = from idl in ShellUtils.EnumerateIDLs(desktop, SHCONTF.FOLDERS | SHCONTF.NONFOLDERS)
-							select idl;
+							select (byte[])idl;
 						}
 						return result;
 					}

@@ -444,7 +444,7 @@ namespace QTTabBarLib.Interop
 			}
 		}
 
-		public void ForceFocus()
+		public unsafe void ForceFocus()
 		{
 			if (this.explorerBrowserCore != null)
 			{

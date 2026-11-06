@@ -133,7 +133,7 @@ namespace QTTabBarLib
 		public static byte[][] ToByteArray(this IList<ItemIDList> idlists)
 		{
 			return (from idl in idlists
-			select idl).ToArray<byte[]>();
+			select (byte[])idl).ToArray<byte[]>();
 		}
 
 		public static IList<ItemIDList> ToItemIDList(this IList<byte[]> idls)

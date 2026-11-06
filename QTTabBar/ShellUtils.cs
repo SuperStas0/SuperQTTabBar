@@ -40,8 +40,9 @@ namespace QTTabBarLib
 				IL_4B:
 				if (shellFolder != null)
 				{
-					foreach (string text in lstItems)
+					foreach (string textItem in lstItems)
 					{
+						string text = textItem;
 						try
 						{
 							if (Path.IsPathRooted(text) && !PathString.IsDrive(text))
@@ -729,7 +730,6 @@ namespace QTTabBarLib
 								PInvoke.CoTaskMemFree(intPtr);
 								yield return path;
 							}
-							ShellItem si = null;
 						}
 					}
 				}

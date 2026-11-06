@@ -95,14 +95,11 @@ namespace QTTabBarLib
 				{
 					g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 					int num = (int)PInvoke.SendMessage(msg.HWnd, 1036, IntPtr.Zero, IntPtr.Zero);
-					RECT* ptr;
-					RECT* ptr2;
-					REBARBANDINFO* ptr3;
+					RECT* ptr = stackalloc RECT[1];
+					RECT* ptr2 = stackalloc RECT[1];
+					REBARBANDINFO* ptr3 = stackalloc REBARBANDINFO[1];
 					checked
 					{
-						ptr = stackalloc RECT[1];
-						ptr2 = stackalloc RECT[1];
-						ptr3 = stackalloc REBARBANDINFO[1];
 						ptr3->cbSize = sizeof(REBARBANDINFO);
 						ptr3->fMask = 1;
 					}

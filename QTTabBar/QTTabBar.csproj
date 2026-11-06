@@ -879,6 +879,7 @@
     <Compile Include="System\Threading\Tasks\Schedulers\StaTaskScheduler.cs" />
     <Compile Include="TabBarBase.cs" />
     <Compile Include="TabBarPopupMenu.cs" />
+    <Compile Include="TabColorRules.cs" />
     <Compile Include="TabDrawingHelper.cs" />
     <Compile Include="TabHorizontalPosition.cs" />
     <Compile Include="TabLayoutChanges.cs" />

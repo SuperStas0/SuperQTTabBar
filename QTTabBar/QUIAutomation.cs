@@ -183,7 +183,6 @@ namespace QTTabBarLib
 								AutomationElement automationElement3 = automationElement2.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "FolderBandModuleInner"));
 								if (automationElement3 != null)
 								{
-									QHitTestInfo hitTestInfo = hitTestInfo;
 									AutomationElement.AutomationElementInformation automationElementInformation = automationElement3.Current;
 									hitTestInfo.UIItemBounds = QUIAutomation.RectToRectangle(automationElementInformation.BoundingRectangle);
 								}

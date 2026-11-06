@@ -1216,7 +1216,7 @@ namespace QTTabBarLib
 			{
 				if (!qmenuItem.MenuItemArguments.TokenReplaced)
 				{
-					new TokenReplacer(null, null).Process(qmenuItem.MenuItemArguments);
+					new TokenReplacer((IList<ShellItem>)null, (ShellItem)null).Process(qmenuItem.MenuItemArguments);
 				}
 				IntPtr hwnd = IntPtr.Zero;
 				DropDownMenuEx dropDownMenuEx = sender as DropDownMenuEx;

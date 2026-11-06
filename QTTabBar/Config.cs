@@ -2088,7 +2088,7 @@ namespace QTTabBarLib
 			Config.MaxTabWidth = Config.EnsureRange(pr.Read("TabWidthMax", 150), 512, 16);
 			Config.MinTabWidth = Config.EnsureRange(pr.Read("TabWidthMin", 70), 512, 16);
 			Config.EnsureLargeSmall(ref Config.MaxTabWidth, ref Config.MinTabWidth);
-			int[] array = RegistryUtil.ByteToInt32(pr.Read("TabPadding", null));
+			int[] array = RegistryUtil.ByteToInt32(pr.Read("TabPadding", (byte[])null));
 			if (array != null && array.Length == 4)
 			{
 				Config.TabPadding = new Padding(Config.EnsureRange(array[0], 512, 0), 0, Config.EnsureRange(array[2], 512, 0), 0);
@@ -2155,16 +2155,16 @@ namespace QTTabBarLib
 			Config.PreviewTextBackColor = Color.FromArgb(pr.Read("PreviewTextBackColor", Config.Default.PreviewTextBackColor.ToArgb()));
 			Config.FolderTreeBackColor = Color.FromArgb(pr.Read("ColorNavigationPaneBackground", SystemColors.Window.ToArgb()));
 			Config.FolderTreeForeColor = Color.FromArgb(pr.Read("ColorNavigationPaneText", SystemColors.WindowText.ToArgb()));
-			Config.TabFontName = pr.Read("TabFont", null);
-			string text = pr.Read("TabFontSize", null);
+			Config.TabFontName = pr.Read("TabFont", (string)null);
+			string text = pr.Read("TabFontSize", (string)null);
 			Config.TabFontStyle = pr.Read("TabFontStyle", 0);
 			Config.TabFontStyleActive = pr.Read("TabFontStyleActive", 0);
 			if (string.IsNullOrWhiteSpace(text) || !float.TryParse(text, out Config.TabFontSize))
 			{
 				Config.TabFontSize = 9f;
 			}
-			Config.MenuFontName = pr.Read("MenuFont", null);
-			string text2 = pr.Read("MenuFontSize", null);
+			Config.MenuFontName = pr.Read("MenuFont", (string)null);
+			string text2 = pr.Read("MenuFontSize", (string)null);
 			Config.MenuFontStyle = pr.Read("MenuFontStyle", 0);
 			if (string.IsNullOrWhiteSpace(text2) || !float.TryParse(text2, out Config.MenuFontSize))
 			{
@@ -2174,7 +2174,7 @@ namespace QTTabBarLib
 			Config.HoverTabChangeDelay = Config.EnsureRange(pr.Read("HoverTabChangeDelay", 700), 5000, 300);
 			Config.PreviewDelayOnView = Config.EnsureRange(pr.Read("PreviewDelayOnFolderView", Config.Default.PreviewDelayOnView), 5000, 0);
 			Config.PreviewDelayOnMenu = Config.EnsureRange(pr.Read("PreviewDelayOnMenu", 0), 5000, 0);
-			Config.ShortcutKeys = Config.EnsureArrayLength<int>(RegistryUtil.ByteToInt32(pr.Read("KeyboardShortcuts", null)), Config.Default.ShortcutKeys, true);
+			Config.ShortcutKeys = Config.EnsureArrayLength<int>(RegistryUtil.ByteToInt32(pr.Read("KeyboardShortcuts", (byte[])null)), Config.Default.ShortcutKeys, true);
 			KeyboardShortcutManager.Clear(KeyboardShortcutType.Default);
 			for (int i = 0; i < Config.ShortcutKeys.Length; i++)
 			{
@@ -2206,14 +2206,14 @@ namespace QTTabBarLib
 			Config.TextPreviewReadFactor = Config.EnsureRange(pr.Read("PreviewTextReadSizeKB", 1), 16, 1);
 			Config.PreviewCacheSize = Config.EnsureRange(pr.Read("PreviewMaxCacheSize", 256), 1024, 16);
 			Config.PreviewSlideShowInterval = Config.EnsureRange(pr.Read("PreviewSlideShowInterval", 10000), 3600000, 1000);
-			Config.PreviewFontName = pr.Read("PreviewFont", null);
-			string s = pr.Read("PreviewFontSize", null);
+			Config.PreviewFontName = pr.Read("PreviewFont", (string)null);
+			string s = pr.Read("PreviewFontSize", (string)null);
 			Config.PreviewFontStyle = pr.Read("PreviewFontStyle", 0);
 			if (!float.TryParse(s, out Config.PreviewFontSize))
 			{
 				Config.PreviewFontSize = 9f;
 			}
-			if (double.TryParse(pr.Read("PreviewSoundVolume", null), out Config.PreviewSoundVolume))
+			if (double.TryParse(pr.Read("PreviewSoundVolume", (string)null), out Config.PreviewSoundVolume))
 			{
 				Config.PreviewSoundVolume = Config.EnsureRange(Config.PreviewSoundVolume, 1.0, 0.0);
 			}
@@ -2221,10 +2221,10 @@ namespace QTTabBarLib
 			{
 				Config.PreviewSoundVolume = 0.25;
 			}
-			Config.PreviewFullScreenMonitorID = pr.Read("PreviewFullScreenMonitor", null);
+			Config.PreviewFullScreenMonitorID = pr.Read("PreviewFullScreenMonitor", (string)null);
 			SettingSaver.IntervalDay = Config.EnsureRange(pr.Read("ExportInterval", 7), 365, 1);
 			SettingSaver.DirectoryPath = pr.Read("ExportDirectory", string.Empty);
-			byte[] array2 = pr.Read("DefaultTabLocation", null);
+			byte[] array2 = pr.Read("DefaultTabLocation", (byte[])null);
 			if (!ShellMethods.IsIDLNullOrEmpty(array2))
 			{
 				Config.DefaultTabLocation = array2;
@@ -2247,15 +2247,15 @@ namespace QTTabBarLib
 			Config.SelectedColumnAccentColorLuminosity = Config.EnsureRange(pr.Read("CompatibleViewSelctedColumnLuminosity", 95), 100, 0);
 			Config.ListViewBorderColor = pr.Read("ViewBorderColor", 16777215);
 			Config.ListViewFocusedBorderColor = pr.Read("ViewFocusedBorderColor", 13882323);
-			Config.Path_Watermark_General = pr.Read("CompatibleViewWatermarkGeneral", null);
-			Config.Path_Watermark_Document = pr.Read("CompatibleViewWatermarkDocument", null);
-			Config.Path_Watermark_Picture = pr.Read("CompatibleViewWatermarkPicture", null);
-			Config.Path_Watermark_Music = pr.Read("CompatibleViewWatermarkMusic", null);
-			Config.Path_Watermark_Movie = pr.Read("CompatibleViewWatermarkMovie", null);
+			Config.Path_Watermark_General = pr.Read("CompatibleViewWatermarkGeneral", (string)null);
+			Config.Path_Watermark_Document = pr.Read("CompatibleViewWatermarkDocument", (string)null);
+			Config.Path_Watermark_Picture = pr.Read("CompatibleViewWatermarkPicture", (string)null);
+			Config.Path_Watermark_Music = pr.Read("CompatibleViewWatermarkMusic", (string)null);
+			Config.Path_Watermark_Movie = pr.Read("CompatibleViewWatermarkMovie", (string)null);
 			Config.CommandBarIconSize1st = Config.EnsureRange(pr.Read("CommandBarIconSize1st", Config.Default.CommandBarIconSizeHrz), 256, 16);
 			Config.CommandBarIconSize2nd = Config.EnsureRange(pr.Read("CommandBarIconSize2nd", Config.Default.CommandBarIconSizeHrz), 256, 16);
 			Config.CommandBarIconSizeVrt = Config.EnsureRange(pr.Read("CommandBarIconSizeVrt", 48), 256, 16);
-			Config.Path_ButtonBarIamge = pr.Read("CommandBarImagePath", null);
+			Config.Path_ButtonBarIamge = pr.Read("CommandBarImagePath", (string)null);
 			string str = pr.Read("FilterBoxWidth2nd", string.Empty);
 			string str2 = pr.Read("FilterBoxWidth3rd", string.Empty);
 			Config.FilterBoxWidth2nd = Config.EnsureRange(Config.StringToSingle(str, Config.Default.FilterBoxWidth), 0.85f, 0.15f);
@@ -2295,7 +2295,7 @@ namespace QTTabBarLib
 			{
 				';'
 			};
-			string text = pr.Read("PreviewTextExtensions", null);
+			string text = pr.Read("PreviewTextExtensions", (string)null);
 			if (text == null)
 			{
 				Config.PreviewTextExtensions.AddRange(PreviewTip.MakeDefaultTxtExts());
@@ -2315,7 +2315,7 @@ namespace QTTabBarLib
 					}
 				}
 			}
-			string text3 = pr.Read("PreviewImageExtensions", null);
+			string text3 = pr.Read("PreviewImageExtensions", (string)null);
 			if (text3 == null)
 			{
 				Config.PreviewImageExtensions.AddRange(PreviewTip.MakeDefaultImgExts());
@@ -2335,7 +2335,7 @@ namespace QTTabBarLib
 					}
 				}
 			}
-			string text5 = pr.Read("PreviewMovieExtensions", null);
+			string text5 = pr.Read("PreviewMovieExtensions", (string)null);
 			if (text5 == null)
 			{
 				Config.PreviewMovieExtensions.AddRange(PreviewTip.MakeDefaultMovExts());

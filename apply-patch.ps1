@@ -95,6 +95,7 @@ else {
     }
     $props = @(
         "    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>",
+        "    <LangVersion>latest</LangVersion>",
         "    <SignAssembly>true</SignAssembly>",
         "    <DelaySign>true</DelaySign>",
         "    <AssemblyOriginatorKeyFile>QTTabBar.pub</AssemblyOriginatorKeyFile>"
@@ -110,6 +111,24 @@ else {
     }
     Write-Source $project.FullName $proj
     Write-Host "Updated $($project.Name)"
+}
+
+$proj = Read-Source $project.FullName
+if ($proj.Contains("TabColorRules.cs")) {
+    Write-Host "TabColorRules.cs already in csproj"
+}
+else {
+    $items = [regex]::Matches($proj, '(?m)^([ \t]*)<Compile Include="[^"]+" />')
+    if ($items.Count -gt 0) {
+        $last = $items[$items.Count - 1]
+        $cnl = "`n"
+        if ($proj.Contains("`r`n")) {
+            $cnl = "`r`n"
+        }
+        $proj = $proj.Insert($last.Index + $last.Length, $cnl + $last.Groups[1].Value + '<Compile Include="TabColorRules.cs" />')
+        Write-Source $project.FullName $proj
+        Write-Host "Added TabColorRules.cs to csproj"
+    }
 }
 
 Write-Host "Done. Run build.bat"

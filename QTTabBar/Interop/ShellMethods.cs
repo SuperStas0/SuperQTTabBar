@@ -852,7 +852,7 @@ namespace QTTabBarLib.Interop
 						{
 							IntPtr destination = PInvoke.GlobalLock(intPtr2);
 							byte[] array = new byte[4];
-							array[0] = (fCut ? 2 : 5);
+							array[0] = (byte)(fCut ? 2 : 5);
 							Marshal.Copy(array, 0, destination, 4);
 							PInvoke.GlobalUnlock(intPtr2);
 						}
@@ -961,7 +961,7 @@ namespace QTTabBarLib.Interop
 										{
 											IntPtr destination = PInvoke.GlobalLock(intPtr2);
 											byte[] array = new byte[4];
-											array[0] = (fCut ? 2 : 5);
+											array[0] = (byte)(fCut ? 2 : 5);
 											Marshal.Copy(array, 0, destination, 4);
 											PInvoke.GlobalUnlock(intPtr2);
 											PInvoke.SetClipboardData((uint)ClipboardFormats.PreferredDropEffect, intPtr2);
@@ -1128,7 +1128,7 @@ namespace QTTabBarLib.Interop
 									{
 										IntPtr destination = PInvoke.GlobalLock(intPtr3);
 										byte[] array = new byte[4];
-										array[0] = (fCut ? 2 : 5);
+										array[0] = (byte)(fCut ? 2 : 5);
 										Marshal.Copy(array, 0, destination, 4);
 										PInvoke.GlobalUnlock(intPtr3);
 										PInvoke.SetClipboardData((uint)ClipboardFormats.PreferredDropEffect, intPtr3);
@@ -1166,18 +1166,11 @@ namespace QTTabBarLib.Interop
 			if (list.Count > 0)
 			{
 				uint[] array = list.ToArray();
-				uint[] array2;
-				uint* paFormatPriorityList;
-				if ((array2 = array) == null || array2.Length == 0)
+				fixed (uint* paFormatPriorityList = array)
 				{
-					paFormatPriorityList = null;
+					int priorityClipboardFormat = PInvoke.GetPriorityClipboardFormat(paFormatPriorityList, array.Length);
+					return priorityClipboardFormat == (int)ClipboardFormats.ShellIDList || priorityClipboardFormat == 15;
 				}
-				else
-				{
-					paFormatPriorityList = &array2[0];
-				}
-				int priorityClipboardFormat = PInvoke.GetPriorityClipboardFormat(paFormatPriorityList, array.Length);
-				return priorityClipboardFormat == (int)ClipboardFormats.ShellIDList || priorityClipboardFormat == 15;
 			}
 			return false;
 		}

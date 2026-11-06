@@ -386,12 +386,12 @@ namespace QTTabBarLib
 									{
 										if (lstPathAlive.Contains(pluginAssembly5.Path, StringComparer.CurrentCultureIgnoreCase))
 										{
-											bool enabled = false;
+											bool fAssemblyEnabled = false;
 											foreach (PluginInformation pluginInformation3 in pluginAssembly5.PluginInformations)
 											{
 												if (enabled.Contains(pluginInformation3.PluginID))
 												{
-													enabled = true;
+													fAssemblyEnabled = true;
 													PluginManager.LoadPluginsOnRefresh(em, pluginAssembly5, pluginInformation3, fPrimaryThread);
 												}
 												else
@@ -410,7 +410,7 @@ namespace QTTabBarLib
 													}
 												}
 											}
-											pluginAssembly5.Enabled = enabled;
+											pluginAssembly5.Enabled = fAssemblyEnabled;
 										}
 										else
 										{

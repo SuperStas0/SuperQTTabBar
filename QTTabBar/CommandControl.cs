@@ -893,6 +893,28 @@ namespace QTTabBarLib
 			base.Refresh();
 		}
 
+		sealed class __c__DisplayClass87_0
+		{
+			public CommandControl __4__this;
+
+			public ShellNotifyInfo sni;
+
+			public List<Tuple<ToolStripItem, CommandButtonInfo>> lstAffectedItems;
+
+			public bool fAnyChange;
+
+			public SHCNE shellEvent;
+
+			public Action<ToolStripItem> search;
+		}
+
+		sealed class __c__DisplayClass87_1
+		{
+			public CommandControl.__c__DisplayClass87_0 CS___8__locals1;
+
+			public string path;
+		}
+
 		public void NotifyShellChange(ShellNotifyInfo sni, bool fPrimaryInProcess)
 		{
 			CommandControl.__c__DisplayClass87_0 CS___8__locals1 = new CommandControl.__c__DisplayClass87_0();
@@ -943,7 +965,6 @@ namespace QTTabBarLib
 			{
 				if (shellEvent == SHCNE.UPDATEITEM)
 				{
-					IShellFolder shellFolder;
 					PInvoke.SHGetDesktopFolder(out shellFolder);
 					try
 					{
@@ -3965,7 +3986,7 @@ namespace QTTabBarLib
 				}
 			}
 			IL_1DC:
-			this.fDataSourceContainsFile = (source.Contains(ClipboardFormats.ShellIDList) || source.Contains(15));
+			this.fDataSourceContainsFile = (source.Contains(ClipboardFormats.ShellIDList) || source.Contains((ushort)15));
 		}
 
 		void qdropTarget_DragOver(object sender, QDragEventArgs e)
@@ -6211,7 +6232,7 @@ namespace QTTabBarLib
 							PopupMenuCommand.ForceRename,
 							PopupMenuCommand.RemoveThis
 						};
-						array[1] = ((qmenuItem.ImageKey != "folder") ? 13 : 117);
+						array[1] = (PopupMenuCommand)((qmenuItem.ImageKey != "folder") ? 13 : 117);
 						commands = array;
 					}
 					else

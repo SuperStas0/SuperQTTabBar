@@ -775,16 +775,10 @@ namespace QTTabBarLib
 		{
 			if (sortColumns != null && sortColumns.Length != 0)
 			{
-				SORTCOLUMN* rgSortColumns;
-				if (sortColumns == null || sortColumns.Length == 0)
+				fixed (SORTCOLUMN* rgSortColumns = sortColumns)
 				{
-					rgSortColumns = null;
+					return folderView2.SetSortColumns(rgSortColumns, sortColumns.Length);
 				}
-				else
-				{
-					rgSortColumns = &sortColumns[0];
-				}
-				return folderView2.SetSortColumns(rgSortColumns, sortColumns.Length);
 			}
 			return -2147467259;
 		}

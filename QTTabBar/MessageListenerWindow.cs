@@ -673,7 +673,6 @@ namespace QTTabBarLib
 				}
 				return;
 			}
-			goto IL_2DF;
 		}
 
 		void keyFinder_FormClosed(object sender, FormClosedEventArgs e)

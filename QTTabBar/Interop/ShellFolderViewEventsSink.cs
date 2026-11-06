@@ -17,7 +17,7 @@ namespace QTTabBarLib.Interop
 			this.explorerBrowser = explorerBrowser;
 		}
 
-		internal void ConnectToView(IShellView psv)
+		internal unsafe void ConnectToView(IShellView psv)
 		{
 			this.DisconnectFromView();
 			if (psv.GetItemObject(SVGIO.BACKGROUND, COMGUIDS.IID_IDispatch, out this.viewDispatch) == 0 && PInvoke.ConnectToConnectionPoint(this, COMGUIDS.DIID_DShellFolderViewEvents, true, this.viewDispatch, out this.viewConnectionPointCookie, null) != 0)
@@ -26,7 +26,7 @@ namespace QTTabBarLib.Interop
 			}
 		}
 
-		internal void DisconnectFromView()
+		internal unsafe void DisconnectFromView()
 		{
 			if (this.viewDispatch != null)
 			{

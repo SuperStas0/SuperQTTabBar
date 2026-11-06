@@ -607,14 +607,14 @@ namespace QTTabBarLib
 			get
 			{
 				List<byte> list = new List<byte>();
-				list.Add(this.ExpandTypeDependentMembers ? 0 : 1);
+				list.Add((byte)(this.ExpandTypeDependentMembers ? 0 : 1));
 				list.AddRange(BitConverter.GetBytes((int)this.StateEvent));
-				list.Add(this.DropNotAllowed ? 1 : 0);
-				list.Add(this.UseModifierKeys ? 1 : 0);
+				list.Add((byte)(this.DropNotAllowed ? 1 : 0));
+				list.Add((byte)(this.UseModifierKeys ? 1 : 0));
 				list.AddRange(BitConverter.GetBytes((int)this.Event));
 				list.Add((byte)(this.TargetView + 1));
 				list.Add((byte)this.WindowSize);
-				list.Add(this.NoWaitForReturnValue ? 1 : 0);
+				list.Add((byte)(this.NoWaitForReturnValue ? 1 : 0));
 				return list.ToArray();
 			}
 			set

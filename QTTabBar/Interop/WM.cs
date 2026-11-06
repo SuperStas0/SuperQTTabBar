@@ -11,7 +11,7 @@ namespace QTTabBarLib.Interop
 
 		public static bool KeyMessageKeyPressed(IntPtr lParam)
 		{
-			return ((long)lParam & (long)((ulong)int.MinValue)) == 0L;
+			return ((long)lParam & 2147483648L) == 0L;
 		}
 
 		public const int NULL = 0;

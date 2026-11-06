@@ -98,7 +98,7 @@ namespace QTTabBarLib.Interop
 
 		public static bool IsReparseTagMicrosoft(int tag)
 		{
-			return ((long)tag & (long)((ulong)int.MinValue)) != 0L;
+			return ((long)tag & 2147483648L) != 0L;
 		}
 
 		public static IntPtr MAKEINTRESOURCE(int wInteger)

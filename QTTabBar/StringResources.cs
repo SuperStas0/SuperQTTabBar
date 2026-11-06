@@ -374,7 +374,7 @@ namespace QTTabBarLib
 								DLGTEMPLATEEX* ptr2 = (DLGTEMPLATEEX*)ptr;
 								bool flag = (ptr2->style & 64U) != 0U || (ptr2->style & 72U) > 0U;
 								ptr = (ushort*)((void*)(intPtr3 + sizeof(DLGTEMPLATEEX)));
-								ptr = (ptr + 1L / 2L & -2L);
+								ptr = (ushort*)(((long)ptr + 1) & -2L);
 								if (*ptr == 0)
 								{
 									ptr++;
@@ -387,7 +387,7 @@ namespace QTTabBarLib
 								{
 									ptr += StringResources.lstrlen((IntPtr)((void*)ptr)) + 1;
 								}
-								ptr = (ptr + 1L / 2L & -2L);
+								ptr = (ushort*)(((long)ptr + 1) & -2L);
 								if (*ptr == 0)
 								{
 									ptr++;
@@ -400,7 +400,7 @@ namespace QTTabBarLib
 								{
 									ptr += StringResources.lstrlen((IntPtr)((void*)ptr)) + 1;
 								}
-								ptr = (ptr + 1L / 2L & -2L);
+								ptr = (ushort*)(((long)ptr + 1) & -2L);
 								caption = Marshal.PtrToStringUni((IntPtr)((void*)ptr));
 								ptr += StringResources.lstrlen((IntPtr)((void*)ptr)) + 1;
 								if (flag)
@@ -408,15 +408,15 @@ namespace QTTabBarLib
 									ushort num = *(ptr++);
 									ushort num2 = *(ptr++);
 									ushort num3 = *(ptr++);
-									ptr = (ptr + 1L / 2L & -2L);
+									ptr = (ushort*)(((long)ptr + 1) & -2L);
 									ptr += StringResources.lstrlen((IntPtr)((void*)ptr)) + 1;
 								}
 								List<string> list = new List<string>();
 								for (int i = 0; i < (int)ptr2->cDlgItems; i++)
 								{
-									ptr = (ptr + 3L / 2L & -4L);
+									ptr = (ushort*)(((long)ptr + 3) & -4L);
 									ptr += sizeof(DLGITEMTEMPLATEEX) / 2;
-									ptr = (ptr + 1L / 2L & -2L);
+									ptr = (ushort*)(((long)ptr + 1) & -2L);
 									if (*ptr == 65535)
 									{
 										ptr += 2;
@@ -425,7 +425,7 @@ namespace QTTabBarLib
 									{
 										ptr += StringResources.lstrlen((IntPtr)((void*)ptr)) + 1;
 									}
-									ptr = (ptr + 1 & -2);
+									ptr = (ushort*)(((long)ptr + 1) & -2L);
 									if (*ptr == 65535)
 									{
 										ptr += 2;
@@ -440,7 +440,7 @@ namespace QTTabBarLib
 									ushort num4 = *(ptr++);
 									if (num4 > 0)
 									{
-										ptr = (ptr + 1 & -2);
+										ptr = (ushort*)(((long)ptr + 1) & -2L);
 										byte* ptr3 = (byte*)ptr;
 										ptr3 += num4;
 										ptr = (ushort*)ptr3;
@@ -472,8 +472,9 @@ namespace QTTabBarLib
 			{
 				string[] array = Resources_String.ResourceManager.GetString(text3).Split(StringResources.SEPARATOR_CHAR);
 				text = text + "<" + text3 + ">\r\n";
-				foreach (string text4 in array)
+				foreach (string text4Item in array)
 				{
+					string text4 = text4Item;
 					if (text4.Length == 0)
 					{
 						text4 = text2;

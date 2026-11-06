@@ -8,13 +8,8 @@ namespace QTTabBarLib.Interop
 		public unsafe static void CopyStringToBuffer(char* pBuffer, int bufferLength, string str)
 		{
 			int num = Math.Min(bufferLength - 1, str.Length);
-			fixed (string text = str)
+			fixed (char* ptr = str)
 			{
-				char* ptr = text;
-				if (ptr != null)
-				{
-					ptr += RuntimeHelpers.OffsetToStringData / 2;
-				}
 				char* ptr2 = pBuffer;
 				char* ptr3 = ptr;
 				for (int i = 0; i < num; i++)

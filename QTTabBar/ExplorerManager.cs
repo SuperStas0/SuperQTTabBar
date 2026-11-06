@@ -8168,6 +8168,11 @@ namespace QTTabBarLib
 			return this.PerformCommandFallback(info);
 		}
 
+		sealed class __c__DisplayClass221_1
+		{
+			public QTabItem tab;
+		}
+
 		IList<byte[]> GetSelectionForTabID(int id, bool fScripting)
 		{
 			if (id == -2 || id == -1 || id == 0)
@@ -9985,15 +9990,13 @@ namespace QTTabBarLib
 		unsafe static Dictionary<int, Dictionary<int, REBARBANDINFO>> createBandInfoDic(IntPtr hwndRebar)
 		{
 			Dictionary<int, Dictionary<int, REBARBANDINFO>> dictionary = new Dictionary<int, Dictionary<int, REBARBANDINFO>>();
-			REBARBANDINFO* ptr;
-			RECT* ptr2;
+			REBARBANDINFO* ptr = stackalloc REBARBANDINFO[1];
+			RECT* ptr2 = stackalloc RECT[1];
 			int num;
 			checked
 			{
-				ptr = stackalloc REBARBANDINFO[1];
 				ptr->cbSize = sizeof(REBARBANDINFO);
 				ptr->fMask = 272;
-				ptr2 = stackalloc RECT[1];
 				num = (int)PInvoke.SendMessage(hwndRebar, 1036, IntPtr.Zero, IntPtr.Zero);
 			}
 			for (int i = 0; i < num; i++)

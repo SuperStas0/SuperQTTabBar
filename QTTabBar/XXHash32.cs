@@ -12,32 +12,20 @@ namespace QTTabBarLib
 			{
 				XXHash32.FuncGetLittleEndianUInt32 = delegate(byte[] x, int i)
 				{
-					byte* ptr;
-					if (x == null || x.Length == 0)
+					fixed (byte* ptr = x)
 					{
-						ptr = null;
+						return *(uint*)(ptr + i);
 					}
-					else
-					{
-						ptr = &x[0];
-					}
-					return *(uint*)(ptr + i);
 				};
 				XXHash32.FuncGetFinalHashUInt32 = ((uint i) => (i & 255U) << 24 | (i & 65280U) << 8 | (i & 16711680U) >> 8 | (i & 4278190080U) >> 24);
 				return;
 			}
 			XXHash32.FuncGetLittleEndianUInt32 = delegate(byte[] x, int i)
 			{
-				byte* ptr;
-				if (x == null || x.Length == 0)
+				fixed (byte* ptr = x)
 				{
-					ptr = null;
+					return (uint)((int)ptr[i++] | (int)ptr[i++] << 8 | (int)ptr[i++] << 16 | (int)ptr[i] << 24);
 				}
-				else
-				{
-					ptr = &x[0];
-				}
-				return (uint)((int)ptr[i++] | (int)ptr[i++] << 8 | (int)ptr[i++] << 16 | (int)ptr[i] << 24);
 			};
 			XXHash32.FuncGetFinalHashUInt32 = ((uint i) => i);
 		}
@@ -151,31 +139,23 @@ namespace QTTabBarLib
 				this._CurrentIndex += 4;
 				this._RemainingLength -= 4;
 			}
-			byte[] array;
-			byte* ptr;
-			if ((array = this._CurrentArray) == null || array.Length == 0)
+			fixed (byte* ptr = this._CurrentArray)
 			{
-				ptr = null;
-			}
-			else
-			{
-				ptr = &array[0];
-			}
-			for (;;)
-			{
-				int num = this._RemainingLength;
-				this._RemainingLength = num - 1;
-				if (num < 1)
+				for (;;)
 				{
-					break;
+					int num = this._RemainingLength;
+					this._RemainingLength = num - 1;
+					if (num < 1)
+					{
+						break;
+					}
+					uint hash = this._Hash32;
+					byte* num2 = ptr;
+					num = this._CurrentIndex;
+					this._CurrentIndex = num + 1;
+					this._Hash32 = XXHash32.RotateLeft32_11(hash + (uint)(*(num2 + num)) * 374761393U) * 2654435761U;
 				}
-				uint hash = this._Hash32;
-				int num2 = ptr;
-				num = this._CurrentIndex;
-				this._CurrentIndex = num + 1;
-				this._Hash32 = XXHash32.RotateLeft32_11(hash + (uint)(*(num2 + num)) * 374761393U) * 2654435761U;
 			}
-			array = null;
 			this._Hash32 = (this._Hash32 ^ this._Hash32 >> 15) * 2246822519U;
 			this._Hash32 = (this._Hash32 ^ this._Hash32 >> 13) * 3266489917U;
 			this._Hash32 ^= this._Hash32 >> 16;

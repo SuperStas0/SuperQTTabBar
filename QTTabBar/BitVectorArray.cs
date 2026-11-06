@@ -22,7 +22,7 @@ namespace QTTabBarLib
 		public static BitVectorArray.Section CreateSection(short maxValue, BitVectorArray.Section previous)
 		{
 			int num = previous.VectorIndex;
-			short num2 = previous.Offset + BitVectorArray.CountBitsSet(previous.Mask);
+			short num2 = (short)(previous.Offset + BitVectorArray.CountBitsSet(previous.Mask));
 			short num3 = BitVectorArray.CountBitsSet(BitVectorArray.CreateMaskFromHighValue(maxValue));
 			BitVector32.Section section;
 			if (num2 + num3 > 32)

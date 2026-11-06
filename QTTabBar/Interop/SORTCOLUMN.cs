@@ -6,7 +6,7 @@ namespace QTTabBarLib.Interop
 	{
 		public void Reverse()
 		{
-			this.direction *= SORTDIRECTION.DESCENDING;
+			this.direction = (SORTDIRECTION)(-(int)this.direction);
 		}
 
 		public PROPERTYKEY propkey;

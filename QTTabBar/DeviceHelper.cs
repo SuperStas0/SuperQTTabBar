@@ -6,7 +6,7 @@ namespace QTTabBarLib
 {
 	static class DeviceHelper
 	{
-		public static void OpenTray(string drive)
+		public unsafe static void OpenTray(string drive)
 		{
 			if (PathString.IsDrive(drive) && PInvoke.mciSendString("open " + drive + " type cdaudio shareable alias qttabbar", null, 0, IntPtr.Zero) == 0)
 			{

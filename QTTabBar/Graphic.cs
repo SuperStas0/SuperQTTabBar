@@ -694,7 +694,7 @@ namespace QTTabBarLib
 			return "\"" + path + "\", " + index.ToString();
 		}
 
-		public static IList<IntPtr> LoadAllIconsFromResource(string path, int preferredSize)
+		public unsafe static IList<IntPtr> LoadAllIconsFromResource(string path, int preferredSize)
 		{
 			List<IntPtr> list = new List<IntPtr>();
 			if (PathString.CompareExtension(path, ".ico"))

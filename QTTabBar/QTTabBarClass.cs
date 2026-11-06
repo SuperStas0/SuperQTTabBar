@@ -683,7 +683,7 @@ namespace QTTabBarLib
 				if (msg == 522)
 				{
 					MOUSEHOOKSTRUCTEX* ptr2 = stackalloc MOUSEHOOKSTRUCTEX[1];
-					ptr2->mouseData = (int)((long)m.WParam & (long)((ulong)-65536));
+					ptr2->mouseData = (int)((long)m.WParam & 4294901760L);
 					ptr2->mhs.pt = new POINT(MCR.GET_POINT_LPARAM(m.LParam));
 					ptr2->mhs.hwnd = m.HWnd;
 					ptr2->mhs.wHitTestCode = 1U;
@@ -975,7 +975,7 @@ namespace QTTabBarLib
 							PInvoke.AddWindowStyle(ptr->hwndFrom, GWL.STYLE, 2U);
 							if (ptr2->hdr.idFrom == (IntPtr)256)
 							{
-								UnsafeMethods.CopyStringToBuffer(&ptr2->szText.FixedElementField, 80, this.MakeTravelBtnTooltipText(true));
+								UnsafeMethods.CopyStringToBuffer(ptr2->szText, 80, this.MakeTravelBtnTooltipText(true));
 							}
 							else
 							{
@@ -983,7 +983,7 @@ namespace QTTabBarLib
 								{
 									return false;
 								}
-								UnsafeMethods.CopyStringToBuffer(&ptr2->szText.FixedElementField, 80, this.MakeTravelBtnTooltipText(false));
+								UnsafeMethods.CopyStringToBuffer(ptr2->szText, 80, this.MakeTravelBtnTooltipText(false));
 							}
 							m.Result = IntPtr.Zero;
 							return true;

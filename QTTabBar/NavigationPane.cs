@@ -117,7 +117,7 @@ namespace QTTabBarLib
 				{
 					return new ShellItem(IntPtr.Zero, true);
 				}
-				IntPtr intPtr2 = PInvoke.ILCombine(intPtr, *(*(IntPtr*)((void*)ptr->lParam)));
+				IntPtr intPtr2 = PInvoke.ILCombine(intPtr, *(IntPtr*)(void*)(*(IntPtr*)(void*)ptr->lParam));
 				if (intPtr != IntPtr.Zero)
 				{
 					PInvoke.CoTaskMemFree(intPtr);

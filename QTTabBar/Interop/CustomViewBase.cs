@@ -413,13 +413,12 @@ namespace QTTabBarLib.Interop
 							{
 								goto IL_B2B;
 							}
-							HDITEM* ptr2;
+							HDITEM* ptr2 = stackalloc HDITEM[1];
 							float scalingForWindow;
 							bool flag;
 							Rectangle rct;
 							checked
 							{
-								ptr2 = stackalloc HDITEM[1];
 								ptr2->mask = 6;
 								ptr2->cchTextMax = 260;
 								ptr2->pszText = Marshal.AllocCoTaskMem(520);

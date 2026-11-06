@@ -533,36 +533,20 @@ namespace QTTabBarLib
 							int num = 1;
 							int num2 = buffer.Length;
 							DetectEncodingInfo* ptr = stackalloc DetectEncodingInfo[num];
-							try
+							fixed (byte* pSrcStr = buffer)
 							{
-								fixed (byte[] array = buffer)
+								int dwFlag = fHtml ? 8 : 0;
+								if (multiLanguage.DetectInputCodepage(dwFlag, PreviewProvider.PreferredCodePage, pSrcStr, ref num2, ptr, ref num) == 0)
 								{
-									byte* pSrcStr;
-									if (buffer == null || array.Length == 0)
+									try
 									{
-										pSrcStr = null;
+										encoding = Encoding.GetEncoding(ptr->nCodePage);
+										return true;
 									}
-									else
+									catch
 									{
-										pSrcStr = &array[0];
-									}
-									int dwFlag = fHtml ? 8 : 0;
-									if (multiLanguage.DetectInputCodepage(dwFlag, PreviewProvider.PreferredCodePage, pSrcStr, ref num2, ptr, ref num) == 0)
-									{
-										try
-										{
-											encoding = Encoding.GetEncoding(ptr->nCodePage);
-											return true;
-										}
-										catch
-										{
-										}
 									}
 								}
-							}
-							finally
-							{
-								byte[] array = null;
 							}
 						}
 					}

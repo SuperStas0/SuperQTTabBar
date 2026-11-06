@@ -125,7 +125,7 @@ namespace QTTabBarLib
 			foreach (IntPtr hwnd in MessageListenerWindow.Handles)
 			{
 				if (IntPtr.Zero != InterProcessCommunication.SendSerializedData<byte[]>(hwnd, IntPtr.Zero, 32801, (from idl in idls
-				select idl).ToArray<byte[]>(), (int)opt, (int)targetView, 0))
+				select (byte[])idl).ToArray<byte[]>(), (int)opt, (int)targetView, 0))
 				{
 					return true;
 				}

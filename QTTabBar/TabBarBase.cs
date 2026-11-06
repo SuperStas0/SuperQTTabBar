@@ -1063,7 +1063,7 @@ namespace QTTabBarLib
 								WindowUtil.SetNextWindowPosition(Control.MousePosition);
 							}
 							IntPtr hWnd;
-							if (ExplorerOpener.PerformAndGet(shellItem.AsArray<ItemIDList>(), out hWnd, this.TargetView))
+							if (ExplorerOpener.PerformAndGet(((ItemIDList)shellItem).AsArray<ItemIDList>(), out hWnd, this.TargetView))
 							{
 								COPYDATASTRUCT* ptr = stackalloc COPYDATASTRUCT[1];
 								ptr->lpData = intPtr;
@@ -5837,7 +5837,7 @@ namespace QTTabBarLib
 						using (ShellItem shellItem = new ShellItem(this.tab.CurrentIDL, false))
 						{
 							return from idl in ShellUtils.EnumerateIDLs(shellItem, SHCONTF.FOLDERS | SHCONTF.NONFOLDERS)
-							select idl;
+							select (byte[])idl;
 						}
 					}
 					return Enumerable.Empty<byte[]>();

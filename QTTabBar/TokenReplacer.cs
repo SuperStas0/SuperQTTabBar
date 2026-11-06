@@ -40,7 +40,7 @@ namespace QTTabBarLib
 		{
 			get
 			{
-				return new TokenReplacer(null)
+				return new TokenReplacer((CustomViewBase)null)
 				{
 					fNullReplacer = true
 				};

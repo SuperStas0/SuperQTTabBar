@@ -316,7 +316,7 @@ namespace QTTabBarLib
 
 		public static bool IsValidColor(int color)
 		{
-			return ((long)color & (long)((ulong)-16777216)) == 0L;
+			return ((long)color & 4278190080L) == 0L;
 		}
 
 		public static int MakeColor(Color color, bool fEnabled)
@@ -541,10 +541,10 @@ namespace QTTabBarLib
 
 		public static int SetColorLuminosity(int color, double luminosity)
 		{
-			return new HSLColor(color)
+			return ((Color)new HSLColor(color)
 			{
 				Luminosity = 240.0 * luminosity
-			}.ToColoref();
+			}).ToColoref();
 		}
 
 		public static ColorCache AccentColorCache

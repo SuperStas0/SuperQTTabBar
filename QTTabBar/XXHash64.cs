@@ -12,58 +12,34 @@ namespace QTTabBarLib
 			{
 				XXHash64.FuncGetLittleEndianUInt32 = delegate(byte[] x, int i)
 				{
-					byte* ptr;
-					if (x == null || x.Length == 0)
+					fixed (byte* ptr = x)
 					{
-						ptr = null;
+						return *(uint*)(ptr + i);
 					}
-					else
-					{
-						ptr = &x[0];
-					}
-					return *(uint*)(ptr + i);
 				};
 				XXHash64.FuncGetLittleEndianUInt64 = delegate(byte[] x, int i)
 				{
-					byte* ptr;
-					if (x == null || x.Length == 0)
+					fixed (byte* ptr = x)
 					{
-						ptr = null;
+						return (ulong)(*(long*)(ptr + i));
 					}
-					else
-					{
-						ptr = &x[0];
-					}
-					return (ulong)(*(long*)(ptr + i));
 				};
-				XXHash64.FuncGetFinalHashUInt64 = ((ulong i) => (i & 255UL) << 56 | (i & 65280UL) << 40 | (i & 16711680UL) << 24 | (i & (ulong)-16777216) << 8 | (i & 1095216660480UL) >> 8 | (i & 280375465082880UL) >> 24 | (i & 71776119061217280UL) >> 40 | (i & 18374686479671623680UL) >> 56);
+				XXHash64.FuncGetFinalHashUInt64 = ((ulong i) => (i & 255UL) << 56 | (i & 65280UL) << 40 | (i & 16711680UL) << 24 | (i & 4278190080UL) << 8 | (i & 1095216660480UL) >> 8 | (i & 280375465082880UL) >> 24 | (i & 71776119061217280UL) >> 40 | (i & 18374686479671623680UL) >> 56);
 				return;
 			}
 			XXHash64.FuncGetLittleEndianUInt32 = delegate(byte[] x, int i)
 			{
-				byte* ptr;
-				if (x == null || x.Length == 0)
+				fixed (byte* ptr = x)
 				{
-					ptr = null;
+					return (uint)((int)ptr[i++] | (int)ptr[i++] << 8 | (int)ptr[i++] << 16 | (int)ptr[i] << 24);
 				}
-				else
-				{
-					ptr = &x[0];
-				}
-				return (uint)((int)ptr[i++] | (int)ptr[i++] << 8 | (int)ptr[i++] << 16 | (int)ptr[i] << 24);
 			};
 			XXHash64.FuncGetLittleEndianUInt64 = delegate(byte[] x, int i)
 			{
-				byte* ptr;
-				if (x == null || x.Length == 0)
+				fixed (byte* ptr = x)
 				{
-					ptr = null;
+					return (ulong)ptr[i++] | (ulong)ptr[i++] << 8 | (ulong)ptr[i++] << 16 | (ulong)ptr[i++] << 24 | (ulong)ptr[i++] << 32 | (ulong)ptr[i++] << 40 | (ulong)ptr[i++] << 48 | (ulong)ptr[i] << 56;
 				}
-				else
-				{
-					ptr = &x[0];
-				}
-				return (ulong)ptr[i++] | (ulong)ptr[i++] << 8 | (ulong)ptr[i++] << 16 | (ulong)ptr[i++] << 24 | (ulong)ptr[i++] << 32 | (ulong)ptr[i++] << 40 | (ulong)ptr[i++] << 48 | (ulong)ptr[i] << 56;
 			};
 			XXHash64.FuncGetFinalHashUInt64 = ((ulong i) => i);
 		}
@@ -187,31 +163,23 @@ namespace QTTabBarLib
 				this._CurrentIndex += 4;
 				this._RemainingLength -= 4;
 			}
-			byte[] array;
-			byte* ptr;
-			if ((array = this._CurrentArray) == null || array.Length == 0)
+			fixed (byte* ptr = this._CurrentArray)
 			{
-				ptr = null;
-			}
-			else
-			{
-				ptr = &array[0];
-			}
-			for (;;)
-			{
-				int num = this._RemainingLength;
-				this._RemainingLength = num - 1;
-				if (num < 1)
+				for (;;)
 				{
-					break;
+					int num = this._RemainingLength;
+					this._RemainingLength = num - 1;
+					if (num < 1)
+					{
+						break;
+					}
+					ulong hash = this._Hash64;
+					byte* num2 = ptr;
+					num = this._CurrentIndex;
+					this._CurrentIndex = num + 1;
+					this._Hash64 = XXHash64.RotateLeft64_11(hash ^ (ulong)(*(num2 + num)) * 2870177450012600261UL) * 11400714785074694791UL;
 				}
-				ulong hash = this._Hash64;
-				int num2 = ptr;
-				num = this._CurrentIndex;
-				this._CurrentIndex = num + 1;
-				this._Hash64 = XXHash64.RotateLeft64_11(hash ^ (ulong)(*(num2 + num)) * 2870177450012600261UL) * 11400714785074694791UL;
 			}
-			array = null;
 			this._Hash64 = (this._Hash64 ^ this._Hash64 >> 33) * 14029467366897019727UL;
 			this._Hash64 = (this._Hash64 ^ this._Hash64 >> 29) * 1609587929392839161UL;
 			this._Hash64 ^= this._Hash64 >> 32;
