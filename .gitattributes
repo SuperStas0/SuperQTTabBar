@@ -1,1 +1,4 @@
-*.cs text eol=lf
+* text=auto eol=lf
+*.pub binary
+*.dll binary
+*.resources binary

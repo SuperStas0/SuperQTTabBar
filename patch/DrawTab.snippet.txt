@@ -1,8 +1,0 @@
-		else
-		{
-			int color = TabColorRules.GetColor(qtabItem.CurrentPath);
-			if (color != -1)
-			{
-				Graphic.DrawGroupColor(g, rectangleF.Round(), flag, color, false, this.fForceClassic, base.Scaling);
-			}
-		}

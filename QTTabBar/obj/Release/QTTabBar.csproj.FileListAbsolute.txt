@@ -1,2 +1,0 @@
-C:\home\!\QTTabBar\QTTabBar\obj\Release\QTTabBar.csproj.AssemblyReference.cache
-C:\home\!\QTTabBar\QTTabBar\obj\Release\QTTabBar.csproj.CoreCompileInputs.cache
