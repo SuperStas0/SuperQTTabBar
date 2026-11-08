@@ -1052,6 +1052,7 @@ namespace QTTabBarLib
 			this.hHook_GetMsg = PInvoke.SetWindowsHookEx(3, this.hookProc_GetMsg, IntPtr.Zero, this.ThreadID);
 			this.hookProc_CallWndProc = new HookProc(this.CallWndProc);
 			this.hHook_CallWndProc = PInvoke.SetWindowsHookEx(4, this.hookProc_CallWndProc, IntPtr.Zero, this.ThreadID);
+			StallWatch.Start(this.hwndExplorer);
 		}
 
 		IntPtr KeyboardProc(int nCode, IntPtr wParam, IntPtr lParam)

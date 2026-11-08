@@ -23,6 +23,10 @@ Tabs are colored by folder. Rules live in `%AppData%\QTTabBar\TabColorRules.txt`
 - Changes apply within a second, no restart.
 - Ctrl+Shift+left-click on empty tab bar space opens the editor.
 
+## Stall log
+
+Optional debugging aid. Create `%AppData%\QTTabBar\stallwatch.txt` (any content) and restart Explorer. When an Explorer window stops responding or the system has no foreground window for 300 ms or more, the managed stack of its UI thread is appended to `QTTabBarStalls.log` on the Desktop. Delete the marker file to turn it off.
+
 ## Build
 
 Requires the .NET SDK and an installed QTTabBar (`QTPluginLib` is referenced from the GAC). The dll is delay-signed with the original public key in `QTTabBar.pub`.
