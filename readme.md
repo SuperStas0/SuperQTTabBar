@@ -42,7 +42,7 @@ Flags combine, e.g. `build.bat -cir`. Output: `QTTabBar\bin\Release\QTTabBar.dll
 
 ## Install
 
-Run `install.bat` next to `QTTabBar.dll` (from a release zip) or `build.bat -i` in the repo. It asks for admin rights, restarts Explorer, replaces the dll in the GAC (old one is kept as `QTTabBar.dll.oldHHmmss`), runs `ngen uninstall` and prints both hashes.
+Run `install.bat` next to `QTTabBar.dll` (from a release zip) or `build.bat -i` in the repo. It asks for admin rights, restarts Explorer, replaces the dll in the GAC (old one is kept as `QTTabBar.dll.oldHHmmss`), regenerates the native image (`ngen uninstall`, then `ngen install`) and prints both hashes.
 
 # License
 

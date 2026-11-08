@@ -86,7 +86,7 @@ namespace QTTabBarLib
 
 		public string EnsurePath()
 		{
-			if (string.IsNullOrEmpty(this.path))
+			if (string.IsNullOrEmpty(this.path) && !this.pathResolved)
 			{
 				if (ShellMethods.IsIDLNullOrEmpty(this.idl))
 				{
@@ -103,6 +103,7 @@ namespace QTTabBarLib
 						this.path = string.Empty;
 					}
 				}
+				this.pathResolved = true;
 			}
 			return this.path;
 		}
@@ -137,6 +138,7 @@ namespace QTTabBarLib
 		{
 			this.idl = idl;
 			this.path = null;
+			this.pathResolved = false;
 			this.lstSelectedItemIDLs = null;
 			this.focusedItemIDL = null;
 		}
@@ -242,6 +244,8 @@ namespace QTTabBarLib
 		}
 
 		string path;
+
+		bool pathResolved;
 
 		byte[] idl;
 

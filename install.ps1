@@ -67,6 +67,11 @@ try {
         throw
     }
     & $ngen uninstall $identity | Out-Null
+    foreach ($tool in @($ngen, "$env:windir\Microsoft.NET\Framework\v4.0.30319\ngen.exe")) {
+        if (Test-Path $tool) {
+            & $tool install $identity /nologo | Out-Null
+        }
+    }
     Write-Host "Backup: $backup"
     Get-FileHash $Dll, $gac | Select-Object Hash, Path | Format-Table -AutoSize | Out-String | Write-Host
 }

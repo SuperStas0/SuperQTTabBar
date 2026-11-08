@@ -14,7 +14,7 @@
         <SignAssembly>true</SignAssembly>
         <DelaySign>true</DelaySign>
         <AssemblyOriginatorKeyFile>QTTabBar.pub</AssemblyOriginatorKeyFile>
-        <DebugType>pdbonly</DebugType>
+        <DebugType>none</DebugType>
         <WarningLevel>4</WarningLevel>
         <NoWarn>$(NoWarn);CS0067;CS0108;CS0162;CS0164;CS0169;CS0219;CS0612;CS0618;CS0649;CS0675;CS1717</NoWarn>
     </PropertyGroup>
