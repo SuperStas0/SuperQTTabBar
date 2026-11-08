@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 for %%a in (%*) do (
-    echo %%a| findstr /r /x "-[cirh][cirh]*" >nul
+    echo x%%a| findstr /r /x "x-[cirh][cirh]*" >nul
     if errorlevel 1 (
         echo Unknown flag: %%a ^(see build.bat -h^)
         exit /b 1
