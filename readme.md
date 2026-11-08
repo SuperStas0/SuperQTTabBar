@@ -2,15 +2,26 @@
 
 QTTabBar 2048 beta 2 rebuilt from decompiled source, with path-based tab color rules. Personal use.
 
-## Changes from the original
+## Features
 
-- `QTTabBar\TabColorRules.cs`: rule storage, lookup and the editor window.
-- `QTTabBar\QTabControl.cs`: rule colors in `DrawTab`; Ctrl+Shift+left-click on empty tab bar space opens the editor in `OnMouseDown`.
-- `QTTabBar\QTTabBar.csproj`: SDK-style, compiles the WPF XAML (`preview\mediapreviewcontrol.xaml`).
-- `QTTabBar\MediaPreviewControl.cs`: partial class, generated XAML code removed.
-- Everything else only repairs decompiler output so it compiles.
+- Everything in QTTabBar 2048 beta 2: Explorer tabs, tab groups, preview tips, folder drop-down menus, command bars.
+- Path-based tab colors with a live editor.
+- Builds from source and replaces the installed dll.
 
-Rules live in `%AppData%\QTTabBar\TabColorRules.txt` as `#RRGGBB|folder` lines. The most specific rule wins; a real tab group color wins over a rule.
+## Coloring rules
+
+Tabs are colored by folder. Rules live in `%AppData%\QTTabBar\TabColorRules.txt`, one `#RRGGBB|folder` per line:
+
+```
+#FF0000|C:\home
+#0000FF|%USERPROFILE%
+```
+
+- A rule applies to the folder and everything below it.
+- The most specific folder wins; a real tab group color wins over a rule.
+- Environment variables are expanded.
+- Changes apply within a second, no restart.
+- Ctrl+Shift+left-click on empty tab bar space opens the editor.
 
 ## Build
 
@@ -36,3 +47,5 @@ Run `install.bat` next to `QTTabBar.dll` (from a release zip) or `build.bat -i` 
 # License
 
 MIT
+
+GPL-3.0 (QTTabBar)
