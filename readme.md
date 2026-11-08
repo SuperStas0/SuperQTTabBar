@@ -25,7 +25,7 @@ Tabs are colored by folder. Rules live in `%AppData%\QTTabBar\TabColorRules.txt`
 
 ## Stall log
 
-Optional debugging aid. Create `%AppData%\QTTabBar\stallwatch.txt` (any content) and restart Explorer. When an Explorer window stops responding or the system has no foreground window for 300 ms or more, the managed stack of its UI thread is appended to `QTTabBarStalls.log` on the Desktop. Delete the marker file to turn it off.
+Optional debugging aid. Create `%AppData%\QTTabBar\stallwatch.txt` (any content) and restart Explorer. `QTTabBarStalls.log` on the Desktop then records activation and focus messages with their results, foreground window changes and left button state, plus the managed stack of the UI thread when a window stops responding or no window is in the foreground for 300 ms. Delete the marker file to turn it off.
 
 ## Build
 
