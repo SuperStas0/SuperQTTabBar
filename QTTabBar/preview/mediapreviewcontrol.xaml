@@ -4,15 +4,15 @@
 	FontSize="7pt"
 	Margin="0">
 	<StackPanel
-		Name="stackPanelRoot"
+		x:Name="stackPanelRoot"
 		Margin="4"
 		UseLayoutRounding="True">
 		<Image
-			Name="image"
+			x:Name="image"
 			Visibility="Collapsed"
 			RenderOptions.BitmapScalingMode="Fant" />
 		<MediaElement
-			Name="mediaElement"
+			x:Name="mediaElement"
 			Stretch="Uniform"
 			LoadedBehavior="Manual"
 			Volume="0.01"
@@ -22,24 +22,24 @@
 			MediaFailed="mediaElement_MediaFailed"
 			MediaEnded="mediaElement_MediaEnded" />
 		<Label
-			Name="lblNowLoading"
+			x:Name="lblNowLoading"
 			Height="60"
 			HorizontalContentAlignment="Center"
 			VerticalContentAlignment="Center"
 			Padding="5,5,5,26">Now Loading...</Label>
 		<StackPanel
-			Name="stackPanelInfo"
+			x:Name="stackPanelInfo"
 			UseLayoutRounding="True"
 			Margin="0">
 			<TextBlock
-				Name="tbTitle"
+				x:Name="tbTitle"
 				TextWrapping="Wrap" />
 			<my:OutlinedLabel
-				Name="olTitleFullScreen"
+				x:Name="olTitleFullScreen"
 				Visibility="Collapsed"
 				Foreground="#FFFFFFFF" />
 			<Grid
-				Name="gridTextArea"
+				x:Name="gridTextArea"
 				Margin="0">
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition
@@ -60,22 +60,22 @@
 						Width="Auto" />
 				</Grid.ColumnDefinitions>
 				<TextBlock
-					Name="tbError"
+					x:Name="tbError"
 					Foreground="#FFFF0000"
 					Visibility="Collapsed"
 					IsVisibleChanged="tbError_IsVisibleChanged" />
 				<my:OutlinedLabel
-					Name="olTimeAndDim"
+					x:Name="olTimeAndDim"
 					DrawShadow="False"
 					Grid.Column="1" />
 				<my:OutlinedLabel
-					Name="olInformation"
+					x:Name="olInformation"
 					DrawShadow="False"
 					Grid.Column="2"
 					Visibility="Collapsed"
 					Margin="0,0,8,0" />
 				<Grid
-					Name="gridVolume"
+					x:Name="gridVolume"
 					Grid.Column="3"
 					Margin="8,0,8,0">
 					<Grid.ColumnDefinitions>
@@ -85,20 +85,20 @@
 							Width="Auto" />
 					</Grid.ColumnDefinitions>
 					<Image
-						Name="imageVolume"
+						x:Name="imageVolume"
 						Visibility="Collapsed"
 						Margin="0,0,8,0"
 						Stretch="None"
 						Height="15"
 						RenderOptions.BitmapScalingMode="Fant" />
 					<my:OutlinedLabel
-						Name="olVolume"
+						x:Name="olVolume"
 						DrawShadow="False"
 						Grid.Column="1"
 						Visibility="Collapsed" />
 				</Grid>
 				<Image
-					Name="imageStatus"
+					x:Name="imageStatus"
 					Grid.Column="4"
 					Visibility="Collapsed"
 					Margin="0,2,0,0"
@@ -106,19 +106,19 @@
 					Height="11"
 					RenderOptions.BitmapScalingMode="Fant" />
 				<my:OutlinedLabel
-					Name="olElapsed"
+					x:Name="olElapsed"
 					DrawShadow="False"
 					Grid.Column="5"
 					HorizontalAlignment="Right"
 					VerticalAlignment="Bottom" />
 				<my:OutlinedLabel
-					Name="olPlaylist"
+					x:Name="olPlaylist"
 					DrawShadow="False"
 					Grid.Column="6"
 					Margin="16,0,0,0"
 					Visibility="Collapsed" />
 				<Button
-					Name="btnLock"
+					x:Name="btnLock"
 					Grid.Column="7"
 					Visibility="Collapsed"
 					Margin="32,0,0,0"
@@ -130,14 +130,14 @@
 					Padding="0"
 					Click="buttons_Click">
 					<Image
-						Name="imgLock"
+						x:Name="imgLock"
 						Stretch="None"
 						Height="11"
 						RenderOptions.BitmapScalingMode="Fant" />
 				</Button>
 			</Grid>
 			<TextBlock
-				Name="tbDummy"
+				x:Name="tbDummy"
 				Visibility="Collapsed" />
 		</StackPanel>
 	</StackPanel>
