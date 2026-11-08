@@ -299,7 +299,7 @@ namespace QTTabBarLib
 						{
 							if (itemIDList.IsValid)
 							{
-								registryKey2.SetValue(num.ToString(), itemIDList, RegistryValueKind.Binary);
+								registryKey2.SetValue(num.ToString(), (byte[])itemIDList, RegistryValueKind.Binary);
 								num++;
 							}
 						}
