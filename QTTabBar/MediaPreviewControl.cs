@@ -20,7 +20,7 @@ using System.Windows.Threading;
 
 namespace QTTabBarLib
 {
-	class MediaPreviewControl : UserControl, IComponentConnector
+	partial class MediaPreviewControl : UserControl
 	{
 		public event EventHandler<QMediaEventArgs> MediaOpening;
 
@@ -986,104 +986,6 @@ namespace QTTabBarLib
 			}
 		}
 
-		[DebuggerNonUserCode]
-		[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-		public void InitializeComponent()
-		{
-			if (this._contentLoaded)
-			{
-				return;
-			}
-			this._contentLoaded = true;
-			Uri resourceLocator = new Uri("/QTTabBar;component/preview/mediapreviewcontrol.xaml", UriKind.Relative);
-			Application.LoadComponent(this, resourceLocator);
-		}
-
-		[DebuggerNonUserCode]
-		[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-		internal Delegate _CreateDelegate(Type delegateType, string handler)
-		{
-			return Delegate.CreateDelegate(delegateType, this, handler);
-		}
-
-		[DebuggerNonUserCode]
-		[GeneratedCode("PresentationBuildTasks", "4.0.0.0")]
-		[EditorBrowsable(EditorBrowsableState.Never)]
-		void IComponentConnector.Connect(int connectionId, object target)
-		{
-			switch (connectionId)
-			{
-			case 1:
-				this.stackPanelRoot = (StackPanel)target;
-				return;
-			case 2:
-				this.image = (System.Windows.Controls.Image)target;
-				return;
-			case 3:
-				this.mediaElement = (MediaElement)target;
-				this.mediaElement.MediaOpened += this.mediaElement_MediaOpened;
-				this.mediaElement.MediaFailed += this.mediaElement_MediaFailed;
-				this.mediaElement.MediaEnded += this.mediaElement_MediaEnded;
-				return;
-			case 4:
-				this.lblNowLoading = (Label)target;
-				return;
-			case 5:
-				this.stackPanelInfo = (StackPanel)target;
-				return;
-			case 6:
-				this.tbTitle = (TextBlock)target;
-				return;
-			case 7:
-				this.olTitleFullScreen = (OutlinedLabel)target;
-				return;
-			case 8:
-				this.gridTextArea = (Grid)target;
-				return;
-			case 9:
-				this.tbError = (TextBlock)target;
-				this.tbError.IsVisibleChanged += this.tbError_IsVisibleChanged;
-				return;
-			case 10:
-				this.olTimeAndDim = (OutlinedLabel)target;
-				return;
-			case 11:
-				this.olInformation = (OutlinedLabel)target;
-				return;
-			case 12:
-				this.gridVolume = (Grid)target;
-				return;
-			case 13:
-				this.imageVolume = (System.Windows.Controls.Image)target;
-				return;
-			case 14:
-				this.olVolume = (OutlinedLabel)target;
-				return;
-			case 15:
-				this.imageStatus = (System.Windows.Controls.Image)target;
-				return;
-			case 16:
-				this.olElapsed = (OutlinedLabel)target;
-				return;
-			case 17:
-				this.olPlaylist = (OutlinedLabel)target;
-				return;
-			case 18:
-				this.btnLock = (Button)target;
-				this.btnLock.Click += this.buttons_Click;
-				return;
-			case 19:
-				this.imgLock = (System.Windows.Controls.Image)target;
-				return;
-			case 20:
-				this.tbDummy = (TextBlock)target;
-				return;
-			default:
-				this._contentLoaded = true;
-				return;
-			}
-		}
-
 		DispatcherTimer timer;
 
 		DispatcherTimer timerIdle;
@@ -1107,48 +1009,6 @@ namespace QTTabBarLib
 		Storyboard storyBoard;
 
 		Storyboard storyBoardFullScreen;
-
-		internal StackPanel stackPanelRoot;
-
-		internal System.Windows.Controls.Image image;
-
-		internal MediaElement mediaElement;
-
-		internal Label lblNowLoading;
-
-		internal StackPanel stackPanelInfo;
-
-		internal TextBlock tbTitle;
-
-		internal OutlinedLabel olTitleFullScreen;
-
-		internal Grid gridTextArea;
-
-		internal TextBlock tbError;
-
-		internal OutlinedLabel olTimeAndDim;
-
-		internal OutlinedLabel olInformation;
-
-		internal Grid gridVolume;
-
-		internal System.Windows.Controls.Image imageVolume;
-
-		internal OutlinedLabel olVolume;
-
-		internal System.Windows.Controls.Image imageStatus;
-
-		internal OutlinedLabel olElapsed;
-
-		internal OutlinedLabel olPlaylist;
-
-		internal Button btnLock;
-
-		internal System.Windows.Controls.Image imgLock;
-
-		internal TextBlock tbDummy;
-
-		bool _contentLoaded;
 
 		[Flags]
 		enum PlayerStatus
