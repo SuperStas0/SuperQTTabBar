@@ -17,6 +17,8 @@ namespace QTTabBarLib
 		}
 
 		static List<Rule> rules = new List<Rule>();
+		static Dictionary<string, int> cache = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+		static readonly object cacheLock = new object();
 		static DateTime lastWrite = DateTime.MinValue;
 		static int lastCheck;
 
@@ -108,7 +110,11 @@ namespace QTTabBarLib
 			{
 			}
 			list.Sort((a, b) => b.Folder.Length.CompareTo(a.Folder.Length));
-			rules = list;
+			lock (cacheLock)
+			{
+				rules = list;
+				cache = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+			}
 		}
 
 		public static int GetColor(string tabPath)
@@ -127,16 +133,38 @@ namespace QTTabBarLib
 					Reload();
 				}
 			}
+			int cached;
+			List<Rule> current;
+			lock (cacheLock)
+			{
+				if (cache.TryGetValue(tabPath, out cached))
+				{
+					return cached;
+				}
+				current = rules;
+			}
 			string path = tabPath.TrimEnd('\\') + "\\";
-			List<Rule> current = rules;
+			int result = -1;
 			for (int i = 0; i < current.Count; i++)
 			{
 				if (path.StartsWith(current[i].Folder, StringComparison.OrdinalIgnoreCase))
 				{
-					return current[i].Color;
+					result = current[i].Color;
+					break;
 				}
 			}
-			return -1;
+			lock (cacheLock)
+			{
+				if (current == rules)
+				{
+					if (cache.Count > 1024)
+					{
+						cache.Clear();
+					}
+					cache[tabPath] = result;
+				}
+			}
+			return result;
 		}
 	}
 
