@@ -15,12 +15,9 @@ function Find-Dll {
     if (Test-Path $beside) {
         return $beside
     }
-    $built = Get-ChildItem -Path $PSScriptRoot -Recurse -Filter QTTabBar.dll -File |
-        Where-Object { $_.FullName -like "*\bin\Release\*" } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
-    if ($built) {
-        return $built.FullName
+    $built = Join-Path $PSScriptRoot "bin\QTTabBar.dll"
+    if (Test-Path $built) {
+        return $built
     }
     throw "QTTabBar.dll not found. Run build.bat or put the dll next to this script."
 }
