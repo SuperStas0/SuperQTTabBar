@@ -292,8 +292,22 @@ class Patcher
 
     GenericParameter NewGP(int position, GenericParameterType type)
     {
-        System.Reflection.ConstructorInfo ci = typeof(GenericParameter).GetConstructor(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null, new Type[] { typeof(int), typeof(GenericParameterType), typeof(ModuleDefinition) }, null);
-        return (GenericParameter)ci.Invoke(new object[] { position, type, dst });
+        IGenericParameterProvider owner;
+        if (type == GenericParameterType.Type)
+        {
+            owner = new TypeReference(string.Empty, "Owner", dst, dst.TypeSystem.CoreLibrary);
+        }
+        else
+        {
+            owner = new MethodReference("Owner", dst.TypeSystem.Void);
+        }
+        GenericParameter result = null;
+        for (int i = 0; i <= position; i++)
+        {
+            result = new GenericParameter("T" + i, owner);
+            owner.GenericParameters.Add(result);
+        }
+        return result;
     }
 
     TypeReference IT(TypeReference t)
