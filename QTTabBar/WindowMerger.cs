@@ -92,12 +92,17 @@ namespace QTTabBarLib
                     return reject(manager, blocked);
                 }
                 var target = findTarget(manager, out var candidates);
+                var remote = IntPtr.Zero;
                 if (target == null)
                 {
-                    return reject(manager, "no target window, candidates " + candidates);
+                    remote = findRemote();
+                    if (remote == IntPtr.Zero)
+                    {
+                        return reject(manager, "no target window, candidates " + candidates + ", none in other processes");
+                    }
                 }
                 merging.GetOrCreateValue(manager);
-                new Job(manager, target, idl).start();
+                new Job(manager, target, remote, idl).start();
                 return true;
             }
             catch (Exception ex)
@@ -153,6 +158,32 @@ namespace QTTabBarLib
             PInvoke.EnumWindows(callback, IntPtr.Zero);
             GC.KeepAlive(callback);
             return finder.found ?? finder.candidates[0];
+        }
+
+        static IntPtr findRemote()
+        {
+            var own = PInvoke.GetCurrentProcessId();
+            foreach (var listener in MessageListenerWindow.Handles)
+            {
+                int pid;
+                PInvoke.GetWindowThreadProcessId(listener, out pid);
+                if (pid == own)
+                {
+                    continue;
+                }
+                var remote = PInvoke.SendMessage(listener, 32781, IntPtr.Zero, IntPtr.Zero);
+                if (remote == IntPtr.Zero || !WindowUtil.IsExplorerManagerAvailable(remote))
+                {
+                    continue;
+                }
+                PInvoke.GetWindowThreadProcessId(remote, out pid);
+                var explorer = PInvoke.SendMessage(remote, 47616, 7, 0);
+                if (pid != own && explorer != IntPtr.Zero && PInvoke.IsWindowVisible(explorer))
+                {
+                    return remote;
+                }
+            }
+            return IntPtr.Zero;
         }
 
         static void writeSelection(string path)
@@ -375,16 +406,18 @@ namespace QTTabBarLib
         {
             readonly ExplorerManager manager;
             readonly ExplorerManager first;
+            readonly IntPtr remote;
             readonly byte[] idl;
             readonly Timer timer = new Timer();
             int started;
             bool reshown;
             bool sent;
 
-            public Job(ExplorerManager manager, ExplorerManager first, byte[] idl)
+            public Job(ExplorerManager manager, ExplorerManager first, IntPtr remote, byte[] idl)
             {
                 this.manager = manager;
                 this.first = first;
+                this.remote = remote;
                 this.idl = idl;
             }
 
@@ -393,10 +426,22 @@ namespace QTTabBarLib
                 try
                 {
                     started = Environment.TickCount;
-                    probe(manager, first, "job: target before");
-                    WindowUtil.BringExplorerToFront(first.ExplorerHandle);
+                    var description = "";
+                    if (first != null)
+                    {
+                        probe(manager, first, "job: target before");
+                        WindowUtil.BringExplorerToFront(first.ExplorerHandle);
+                        description = describe(first);
+                    }
+                    else
+                    {
+                        var explorer = PInvoke.SendMessage(remote, 47616, 7, 0);
+                        PInvoke.AllowSetForegroundWindow(remote);
+                        WindowUtil.BringExplorerToFront(explorer);
+                        description = "other process, manager " + hex(remote) + " explorer " + hex(explorer);
+                    }
                     PInvoke.ShowWindow(manager.ExplorerHandle, SHOWWINDOW.HIDE);
-                    log(manager, "job: started, new window hidden, target " + describe(first));
+                    log(manager, "job: started, new window hidden, target " + description);
                     timer.Interval = firstPoll;
                     timer.Tick += onTick;
                     timer.Start();
@@ -475,10 +520,22 @@ namespace QTTabBarLib
 
             void finish(byte[] selection)
             {
-                var target = findTarget(manager, out var count);
-                if (target == null)
+                ExplorerManager target = null;
+                var count = 0;
+                var handle = remote;
+                if (first != null)
                 {
-                    restore("target window is gone");
+                    target = findTarget(manager, out count);
+                    if (target == null)
+                    {
+                        restore("target window is gone");
+                        return;
+                    }
+                    handle = target.Handle;
+                }
+                else if (!WindowUtil.IsExplorerManagerAvailable(handle))
+                {
+                    restore("target window in the other process is gone");
                     return;
                 }
                 string path = null;
@@ -500,9 +557,9 @@ namespace QTTabBarLib
                 }
                 var idls = new List<ItemIDList>();
                 idls.Add((ItemIDList)idl);
-                PInvoke.AllowSetForegroundWindow(target.Handle);
+                PInvoke.AllowSetForegroundWindow(handle);
                 var sendStart = Environment.TickCount;
-                var result = InterProcessCommunication.SendSerializedData<byte[]>(target.Handle, IntPtr.Zero, 16, idls.ToByteArray(), (int)options, (int)TargetView.None, 0);
+                var result = InterProcessCommunication.SendSerializedData<byte[]>(handle, IntPtr.Zero, 16, idls.ToByteArray(), (int)options, (int)TargetView.None, 0);
                 log(manager, "job: ipc " + (result != IntPtr.Zero ? "accepted" : "refused") + " in " + (Environment.TickCount - sendStart) + "ms, selection " + (path ?? "none"));
                 if (result == IntPtr.Zero)
                 {
@@ -511,15 +568,23 @@ namespace QTTabBarLib
                     return;
                 }
                 sent = true;
-                WindowUtil.BringExplorerToFront(target.ExplorerHandle);
-                probe(manager, target, "job: target after");
-                if (Config.Bool(Scts.RestoreAlways) || count == 1)
+                if (target != null)
                 {
-                    var bar = target.Toolbars.TabBar;
-                    if (bar != null)
+                    WindowUtil.BringExplorerToFront(target.ExplorerHandle);
+                    probe(manager, target, "job: target after");
+                    if (Config.Bool(Scts.RestoreAlways) || count == 1)
                     {
-                        bar.BeginInvoke(new MethodInvoker(new Saver(manager, bar).run));
+                        var bar = target.Toolbars.TabBar;
+                        if (bar != null)
+                        {
+                            bar.BeginInvoke(new MethodInvoker(new Saver(manager, bar).run));
+                        }
                     }
+                }
+                else
+                {
+                    WindowUtil.BringExplorerToFront(PInvoke.SendMessage(handle, 47616, 7, 0));
+                    log(manager, "job: target is in another process, its tabs are saved when it closes");
                 }
                 close();
             }

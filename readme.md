@@ -41,7 +41,7 @@ The saved tabs are not loaded into the new window.
 
 - Needs `Capture windows` enabled (Options > Window > Capturing).
 - Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
-- Only windows of the same Explorer process are merged.
+- A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
 - The new window stays visible until its first navigation completes, then it is hidden.
 - If the merge fails, the new window is shown again and keeps working as a normal window.
 
