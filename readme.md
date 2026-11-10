@@ -1,6 +1,6 @@
 # QTTabBar
 
-QTTabBar 2048 beta 2 with path-based tab colors and a live rule editor.
+QTTabBar 2048 beta 2 with path-based tab colors, a live rule editor and merging of externally opened Explorer windows.
 
 # Installation
 Requires QTTabBar 2048 beta 2 installed.
@@ -28,11 +28,26 @@ Rules are stored in `%AppData%\QTTabBar\TabColorRules.txt`, one `#RRGGBB|folder`
 - Environment variables are expanded.
 - Changes apply within a second, no restart.
 
+# Window merging
+An Explorer window opened by another app that bypasses window capture (for example "Show in explorer" in Desktop Plus) is merged into the most recently active Explorer window:
+
+1. The new window is detected on startup: it has one tab and was not opened by QTTabBar.
+2. Its folder and selected item are opened as a tab in the other window.
+3. The other window's tabs are saved, so they are restored on the next start.
+4. The new window is closed without saving.
+
+The saved tabs are not loaded into the new window.
+
+- Needs `Capture windows` enabled (Options > Window > Capturing).
+- Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
+- Only windows of the same Explorer process are merged. A brief flash of the new window is expected.
+
 # Patching
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
-- the `TabColorRules` and `TabColorRulesForm` types, copied from the compiled source;
-- the color hook in `QTabControl.DrawTab` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code.
+- the `TabColorRules`, `TabColorRulesForm` and `WindowMerger` types, copied from the compiled source;
+- the color hook in `QTabControl.DrawTab` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
+- the merge hooks at the start of `QTTabBarClass.ProcessStartups` and `QTTabBarClass.AddStartUpTabs`.
 
 Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
 

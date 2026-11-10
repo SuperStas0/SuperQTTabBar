@@ -14,6 +14,7 @@ class Patcher
     Dictionary<TypeDefinition, TypeDefinition> tmap = new Dictionary<TypeDefinition, TypeDefinition>();
     Dictionary<MethodDefinition, MethodDefinition> mmap = new Dictionary<MethodDefinition, MethodDefinition>();
     Dictionary<FieldDefinition, FieldDefinition> fmap = new Dictionary<FieldDefinition, FieldDefinition>();
+    static string[] rootNames = new string[] { "QTTabBarLib.TabColorRules", "QTTabBarLib.TabColorRulesForm", "QTTabBarLib.WindowMerger" };
 
     static int Main(string[] args)
     {
@@ -50,14 +51,14 @@ class Patcher
         var roots = new List<TypeDefinition>();
         foreach (var t in src.Types)
         {
-            if (t.FullName == "QTTabBarLib.TabColorRules" || t.FullName == "QTTabBarLib.TabColorRulesForm")
+            if (rootNames.Contains(t.FullName))
             {
                 roots.Add(t);
             }
         }
-        if (roots.Count != 2)
+        if (roots.Count != rootNames.Length)
         {
-            throw new Exception("color rule types not found in built dll");
+            throw new Exception("patch types not found in built dll");
         }
         foreach (var t in roots)
         {
@@ -97,6 +98,8 @@ class Patcher
 
         patchOnMouseDown();
         patchDrawTab();
+        patchPrologue("QTTabBarLib.QTTabBarClass", "ProcessStartups", "WindowMerger::begin", false);
+        patchPrologue("QTTabBarLib.QTTabBarClass", "AddStartUpTabs", "WindowMerger::tryMerge", true);
 
         dst.Attributes &= ~ModuleAttributes.StrongNameSigned;
         var tempPath = outPath + ".tmp";
@@ -651,6 +654,57 @@ class Patcher
         if (end < 0 || si[end - 1].ToString().IndexOf("TabColorRulesForm::showEditor") < 0)
         {
             throw new Exception("unexpected OnMouseDown patch shape");
+        }
+        var first = dm.Body.Instructions[0];
+        var outside = new Dictionary<Instruction, Instruction>();
+        outside[si[end + 1]] = first;
+        var made = transplant(sm, 0, end, dm, outside, null, -1);
+        var il = dm.Body.GetILProcessor();
+        foreach (var n in made)
+        {
+            il.InsertBefore(first, n);
+        }
+        expandBranches(dm.Body);
+    }
+
+    void patchPrologue(string type, string name, string marker, bool early)
+    {
+        var sm = findMethod(src, type, name);
+        var dm = findMethod(dst, type, name);
+        var si = sm.Body.Instructions;
+        var call = -1;
+        for (var k = 0; k < si.Count; k++)
+        {
+            if (si[k].OpCode.Code == Code.Call && si[k].Operand.ToString().IndexOf(marker) >= 0)
+            {
+                call = k;
+                break;
+            }
+        }
+        if (call != 1 || si[0].OpCode.Code != Code.Ldarg_0)
+        {
+            throw new Exception("unexpected " + name + " patch shape");
+        }
+        var end = call;
+        if (early)
+        {
+            if (si[call + 1].OpCode.Code != Code.Brfalse && si[call + 1].OpCode.Code != Code.Brfalse_S)
+            {
+                throw new Exception("unexpected " + name + " patch branch");
+            }
+            end = -1;
+            for (var k = call + 2; k < si.Count; k++)
+            {
+                if (si[k].OpCode.Code == Code.Ret)
+                {
+                    end = k;
+                    break;
+                }
+            }
+            if (end < 0)
+            {
+                throw new Exception("unexpected " + name + " patch end");
+            }
         }
         var first = dm.Body.Instructions[0];
         var outside = new Dictionary<Instruction, Instruction>();

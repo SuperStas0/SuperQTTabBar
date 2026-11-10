@@ -110,6 +110,7 @@ namespace QTTabBarLib
 
 		void ProcessStartups()
 		{
+			WindowMerger.begin(this);
 			TargetView targetView = ExplorerOpener.ReadTargetView();
 			if (targetView != this.TargetView && (targetView != TargetView.None || this.TargetView != (TargetView)Config.Get(Scts.CapturingView)))
 			{
@@ -177,6 +178,11 @@ namespace QTTabBarLib
 
 		void AddStartUpTabs()
 		{
+			if (WindowMerger.tryMerge(this))
+			{
+				this.fStartUpsSkipped = true;
+				return;
+			}
 			try
 			{
 				if (!InstanceManager.NowRestoringWindow)
