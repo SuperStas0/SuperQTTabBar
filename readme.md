@@ -32,15 +32,21 @@ Rules are stored in `%AppData%\QTTabBar\TabColorRules.txt`, one `#RRGGBB|folder`
 An Explorer window opened by another app that bypasses window capture (for example "Show in explorer" in Desktop Plus) is merged into the most recently active Explorer window:
 
 1. The new window is detected on startup: it has one tab and was not opened by QTTabBar.
-2. Its folder and selected item are opened as a tab in the other window.
-3. The other window's tabs are saved, so they are restored on the next start.
-4. The new window is closed without saving.
+2. The other window is brought to the front and the new window is hidden.
+3. The folder and selected item of the new window are opened as a tab in the other window.
+4. The other window's tabs are saved, so they are restored on the next start.
+5. The new window is closed without saving.
 
 The saved tabs are not loaded into the new window.
 
 - Needs `Capture windows` enabled (Options > Window > Capturing).
 - Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
-- Only windows of the same Explorer process are merged. A brief flash of the new window is expected.
+- Only windows of the same Explorer process are merged.
+- The new window stays visible until its first navigation completes, then it is hidden.
+- If the merge fails, the new window is shown again and keeps working as a normal window.
+
+## Log
+Every window start and merge decision is written to `%AppData%\QTTabBar\WindowMerge.log`: timings since the window started, the reason for each skipped merge, window handles, the opening process and the state of the navigation pane. The file contains folder paths. At 256 KB it is moved to `WindowMerge.log.old`.
 
 # Patching
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
