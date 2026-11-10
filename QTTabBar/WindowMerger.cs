@@ -11,8 +11,8 @@ namespace QTTabBarLib
 {
     static class WindowMerger
     {
-        const int firstPoll = 20;
-        const int pollInterval = 50;
+        const int firstPoll = 10;
+        const int pollInterval = 10;
         const int selectionTimeout = 700;
         const int maxLogSize = 262144;
         const string selectionValue = "StartUpSelection";
@@ -255,7 +255,7 @@ namespace QTTabBarLib
             try
             {
                 var hwnd = manager.ExplorerHandle;
-                return "hwnd=" + hex(hwnd) + " window=" + PInvoke.IsWindow(hwnd) + " visible=" + PInvoke.IsWindowVisible(hwnd) + " firstNav=" + manager.FirstNavigationComplete + " bar=" + manager.Toolbars.IsTabBarAvailable;
+                return "hwnd=" + hex(hwnd) + " window=" + PInvoke.IsWindow(hwnd) + " visible=" + PInvoke.IsWindowVisible(hwnd) + " zoomed=" + PInvoke.IsZoomed(hwnd) + " firstNav=" + manager.FirstNavigationComplete + " bar=" + manager.Toolbars.IsTabBarAvailable;
             }
             catch
             {
@@ -410,6 +410,8 @@ namespace QTTabBarLib
             readonly byte[] idl;
             readonly Timer timer = new Timer();
             int started;
+            IntPtr targetWindow;
+            bool wasZoomed;
             bool reshown;
             bool sent;
 
@@ -429,16 +431,19 @@ namespace QTTabBarLib
                     var description = "";
                     if (first != null)
                     {
+                        targetWindow = first.ExplorerHandle;
+                        wasZoomed = PInvoke.IsZoomed(targetWindow);
                         probe(manager, first, "job: target before");
-                        WindowUtil.BringExplorerToFront(first.ExplorerHandle);
+                        WindowUtil.BringExplorerToFront(targetWindow);
                         description = describe(first);
                     }
                     else
                     {
-                        var explorer = PInvoke.SendMessage(remote, 47616, 7, 0);
+                        targetWindow = PInvoke.SendMessage(remote, 47616, 7, 0);
+                        wasZoomed = PInvoke.IsZoomed(targetWindow);
                         PInvoke.AllowSetForegroundWindow(remote);
-                        WindowUtil.BringExplorerToFront(explorer);
-                        description = "other process, manager " + hex(remote) + " explorer " + hex(explorer);
+                        WindowUtil.BringExplorerToFront(targetWindow);
+                        description = "other process, manager " + hex(remote) + " explorer " + hex(targetWindow) + " zoomed=" + wasZoomed;
                     }
                     PInvoke.ShowWindow(manager.ExplorerHandle, SHOWWINDOW.HIDE);
                     log(manager, "job: started, new window hidden, target " + description);
@@ -571,6 +576,7 @@ namespace QTTabBarLib
                 if (target != null)
                 {
                     WindowUtil.BringExplorerToFront(target.ExplorerHandle);
+                    keepMaximized();
                     probe(manager, target, "job: target after");
                     if (Config.Bool(Scts.RestoreAlways) || count == 1)
                     {
@@ -583,10 +589,20 @@ namespace QTTabBarLib
                 }
                 else
                 {
-                    WindowUtil.BringExplorerToFront(PInvoke.SendMessage(handle, 47616, 7, 0));
+                    WindowUtil.BringExplorerToFront(targetWindow);
+                    keepMaximized();
                     log(manager, "job: target is in another process, its tabs are saved when it closes");
                 }
                 close();
+            }
+
+            void keepMaximized()
+            {
+                if (wasZoomed && PInvoke.IsWindow(targetWindow) && !PInvoke.IsZoomed(targetWindow))
+                {
+                    PInvoke.ShowWindow(targetWindow, SHOWWINDOW.SHOWMAXIMIZED);
+                    log(manager, "job: target was maximized and is maximized again");
+                }
             }
 
             void close()

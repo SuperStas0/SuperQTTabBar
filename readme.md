@@ -44,6 +44,7 @@ The saved tabs are not loaded into the new window.
 - A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
 - The new window stays visible until its first navigation completes, then it is hidden.
 - If the merge fails, the new window is shown again and keeps working as a normal window.
+- A maximized target window stays maximized.
 
 ## Log
 Every window start and merge decision is written to `%AppData%\QTTabBar\WindowMerge.log`: timings since the window started, the reason for each skipped merge, window handles, the opening process and the state of the navigation pane. The file contains folder paths. At 256 KB it is moved to `WindowMerge.log.old`.
