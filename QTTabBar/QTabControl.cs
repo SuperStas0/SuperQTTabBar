@@ -384,7 +384,7 @@ namespace QTTabBarLib
 		{
 			if (e.Button == MouseButtons.Left && Control.ModifierKeys == (Keys.Shift | Keys.Control) && this.GetTabMouseOn() == null && (!this.PlusButton || !this.HitTestOnPlustButton(e.Location)))
 			{
-				TabColorRulesForm.ShowEditor(this);
+				TabColorRulesForm.showEditor(this);
 				return;
 			}
 			int num;
@@ -2137,7 +2137,7 @@ namespace QTTabBarLib
 			}
 			else
 			{
-				int color = TabColorRules.GetColor(qtabItem.CurrentPath);
+				int color = TabColorRules.getColor(qtabItem.CurrentPath);
 				if (color != -1)
 				{
 					Graphic.DrawGroupColor(g, rectangleF.Round(), flag, color, false, this.fForceClassic, base.Scaling);
