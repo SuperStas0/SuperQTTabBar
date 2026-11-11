@@ -260,7 +260,7 @@ namespace QTTabBarLib
                         last = now;
                         log("change " + now + " foreground=" + foreground());
                     }
-                    if (wasZoomed && !zoomed && active && !wasActive && !PInvoke.IsIconic(hwnd))
+                    if (wasZoomed && !zoomed && !(active && wasActive) && !PInvoke.IsIconic(hwnd))
                     {
                         log("guard maximized " + now);
                         PInvoke.ShowWindow(hwnd, SHOWWINDOW.SHOWMAXIMIZED);

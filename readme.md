@@ -44,7 +44,7 @@ An Explorer window opened by another app that bypasses window capture (for examp
 - If the merge fails, the new window is shown again and keeps working as a normal window.
 
 # Maximized windows
-A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal at the same moment it becomes the active window. Un-maximizing by hand is not affected.
+A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal while it is not the active window, or at the moment it becomes the active window. Un-maximizing the active window by hand is not affected.
 
 # Navigation pane
 Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off. `sidebar.bat` removes or restores the registry value behind it, `HKCR\Folder\shell\explore\LaunchExplorerFlags`. It changes all programs that use the verb and needs an administrator command prompt.
