@@ -19,6 +19,7 @@ namespace QTTabBarLib
             public int color;
             public bool colorTabs;
             public bool groupTabs;
+            public bool ownRow;
             public string key;
         }
 
@@ -36,6 +37,7 @@ namespace QTTabBarLib
         static Dictionary<string, Entry> cache = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
         static DateTime lastWrite = DateTime.MinValue;
         static int lastCheck;
+        static int version;
 
         public static string filePath
         {
@@ -87,9 +89,9 @@ namespace QTTabBarLib
             return (title ?? string.Empty).Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ').Trim();
         }
 
-        public static string makeLine(Color color, bool colorTabs, bool groupTabs, string title, string folder)
+        public static string makeLine(Color color, bool colorTabs, bool groupTabs, bool ownRow, string title, string folder)
         {
-            return toHex(color) + "|" + (colorTabs ? "1" : "0") + "|" + (groupTabs ? "1" : "0") + "|" + cleanTitle(title) + "|" + folder.Trim();
+            return toHex(color) + "|" + (colorTabs ? "1" : "0") + "|" + (groupTabs ? "1" : "0") + "|" + (ownRow ? "1" : "0") + "|" + cleanTitle(title) + "|" + folder.Trim();
         }
 
         public static string folderName(string folder)
@@ -101,17 +103,18 @@ namespace QTTabBarLib
         public static Entry parseLine(string line)
         {
             var parts = line.Split('|');
-            if (parts.Length != 5 || !tryParseHex(parts[0], out var color) || parts[4].Trim().Length == 0)
+            if ((parts.Length != 5 && parts.Length != 6) || !tryParseHex(parts[0], out var color) || parts[parts.Length - 1].Trim().Length == 0)
             {
                 return null;
             }
             var entry = new Entry();
-            entry.title = cleanTitle(parts[3]);
-            entry.folder = parts[4].Trim();
+            entry.title = cleanTitle(parts[parts.Length - 2]);
+            entry.folder = parts[parts.Length - 1].Trim();
             entry.path = normalize(entry.folder);
             entry.color = ColorTranslator.ToWin32(color);
             entry.colorTabs = parts[1] == "1";
             entry.groupTabs = parts[2] == "1";
+            entry.ownRow = parts.Length == 6 && parts[3] == "1";
             entry.key = entry.title.Length > 0 ? entry.title.ToLowerInvariant() : entry.path.ToLowerInvariant();
             return entry;
         }
@@ -123,7 +126,7 @@ namespace QTTabBarLib
                 var folder = line.Substring(8).Trim();
                 if (folder.Length > 0)
                 {
-                    return makeLine(color, true, false, folderName(folder), folder);
+                    return makeLine(color, true, false, false, folderName(folder), folder);
                 }
             }
             return null;
@@ -227,6 +230,7 @@ namespace QTTabBarLib
             lock (sync)
             {
                 entries = list;
+                version++;
                 specific = sorted;
                 cache = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             }
@@ -340,6 +344,21 @@ namespace QTTabBarLib
             }
         }
 
+        static string rowKey(QTabItem tab)
+        {
+            var entry = match(tab.CurrentPath);
+            return entry != null && entry.groupTabs && entry.ownRow ? entry.key : string.Empty;
+        }
+
+        public static bool startsRow(QTabControl control, int index)
+        {
+            if (index <= 0 || index >= control.Tabs.Count)
+            {
+                return false;
+            }
+            return rowKey(control.Tabs[index - 1]) != rowKey(control.Tabs[index]);
+        }
+
         public static void attach(QTTabBarClass tabBar)
         {
             new Grouper(tabBar).start();
@@ -349,6 +368,7 @@ namespace QTTabBarLib
         {
             readonly QTTabBarClass tabBar;
             readonly Timer timer = new Timer();
+            int seenVersion;
 
             public Grouper(QTTabBarClass tabBar)
             {
@@ -460,6 +480,13 @@ namespace QTTabBarLib
                     }
                 }
                 var changed = moved;
+                if (!moved && seenVersion != version)
+                {
+                    control.SuspendTabLayout(false);
+                    control.ResumeTabLayout();
+                    changed = true;
+                }
+                seenVersion = version;
                 var seen = new List<int>();
                 for (var p = 0; p < order.Count; p++)
                 {
@@ -523,7 +550,7 @@ namespace QTTabBarLib
         {
             owner = tabControl;
             Text = "Super groups";
-            ClientSize = new Size(760, 380);
+            ClientSize = new Size(820, 380);
             StartPosition = FormStartPosition.CenterScreen;
             grid = new DataGridView();
             grid.Dock = DockStyle.Fill;
@@ -537,13 +564,17 @@ namespace QTTabBarLib
             colorTabs.HeaderText = "Color tabs";
             var groupTabs = new DataGridViewCheckBoxColumn();
             groupTabs.HeaderText = "Group tabs";
+            var ownRow = new DataGridViewCheckBoxColumn();
+            ownRow.HeaderText = "Own row";
             grid.Columns.Add(colorTabs);
             grid.Columns.Add(groupTabs);
+            grid.Columns.Add(ownRow);
             grid.Columns[0].Width = 150;
             grid.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             grid.Columns[2].Width = 80;
             grid.Columns[3].Width = 75;
             grid.Columns[4].Width = 75;
+            grid.Columns[5].Width = 65;
             grid.CellValueChanged += onGridChanged;
             grid.RowsRemoved += onRowsRemoved;
             grid.DefaultValuesNeeded += onDefaultValues;
@@ -582,7 +613,7 @@ namespace QTTabBarLib
                 if (entry != null)
                 {
                     var hex = SuperGroups.toHex(ColorTranslator.FromWin32(entry.color));
-                    var index = grid.Rows.Add(entry.title, entry.folder, hex, entry.colorTabs, entry.groupTabs);
+                    var index = grid.Rows.Add(entry.title, entry.folder, hex, entry.colorTabs, entry.groupTabs, entry.ownRow);
                     paintColorCell(grid.Rows[index]);
                 }
             }
@@ -625,7 +656,7 @@ namespace QTTabBarLib
                 var path = Convert.ToString(row.Cells[1].Value).Trim();
                 if (path.Length > 0 && SuperGroups.tryParseHex(Convert.ToString(row.Cells[2].Value), out var color))
                 {
-                    lines.Add(SuperGroups.makeLine(color, isChecked(row.Cells[3]), isChecked(row.Cells[4]), Convert.ToString(row.Cells[0].Value), path));
+                    lines.Add(SuperGroups.makeLine(color, isChecked(row.Cells[3]), isChecked(row.Cells[4]), isChecked(row.Cells[5]), Convert.ToString(row.Cells[0].Value), path));
                 }
             }
             SuperGroups.writeLines(lines.ToArray());
@@ -665,6 +696,7 @@ namespace QTTabBarLib
             e.Row.Cells[2].Value = defaultColor;
             e.Row.Cells[3].Value = true;
             e.Row.Cells[4].Value = true;
+            e.Row.Cells[5].Value = false;
         }
 
         void onCellDoubleClick(object sender, DataGridViewCellEventArgs e)

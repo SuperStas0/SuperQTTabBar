@@ -97,6 +97,7 @@ class Patcher
 
         patchOnMouseDown();
         patchDrawTab();
+        patchLayout();
         patchPrologue("QTTabBarLib.QTTabBarClass", "ProcessStartups", "WindowMerger::begin", false);
         patchPrologue("QTTabBarLib.QTTabBarClass", "AddStartUpTabs", "WindowMerger::tryMerge", true);
 
@@ -810,5 +811,119 @@ class Patcher
             j.Operand = made[0];
         }
         expandBranches(dm.Body);
+    }
+
+    static VariableDefinition loadedLocal(Instruction i, MethodBody b)
+    {
+        switch (i.OpCode.Code)
+        {
+            case Code.Ldloc_0: return b.Variables[0];
+            case Code.Ldloc_1: return b.Variables[1];
+            case Code.Ldloc_2: return b.Variables[2];
+            case Code.Ldloc_3: return b.Variables[3];
+            case Code.Ldloc:
+            case Code.Ldloc_S: return (VariableDefinition)i.Operand;
+        }
+        return null;
+    }
+
+    static VariableDefinition storedLocal(Instruction i, MethodBody b)
+    {
+        switch (i.OpCode.Code)
+        {
+            case Code.Stloc_0: return b.Variables[0];
+            case Code.Stloc_1: return b.Variables[1];
+            case Code.Stloc_2: return b.Variables[2];
+            case Code.Stloc_3: return b.Variables[3];
+            case Code.Stloc:
+            case Code.Stloc_S: return (VariableDefinition)i.Operand;
+        }
+        return null;
+    }
+
+    static bool isLess(Instruction i)
+    {
+        return i.OpCode.Code == Code.Ble || i.OpCode.Code == Code.Ble_S;
+    }
+
+    static bool callsGetItem(Instruction i)
+    {
+        return (i.OpCode.Code == Code.Callvirt || i.OpCode.Code == Code.Call) && i.Operand.ToString().IndexOf("::get_Item(") >= 0;
+    }
+
+    void insertRowBreak(ILProcessor il, Instruction before, Instruction breakTo, VariableDefinition index, bool next, MethodDefinition starts)
+    {
+        var made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, index));
+        if (next)
+        {
+            made.Add(Instruction.Create(OpCodes.Ldc_I4_1));
+            made.Add(Instruction.Create(OpCodes.Add));
+        }
+        made.Add(Instruction.Create(OpCodes.Call, starts));
+        made.Add(Instruction.Create(OpCodes.Brtrue, breakTo));
+        foreach (var n in made)
+        {
+            il.InsertBefore(before, n);
+        }
+        foreach (var i in il.Body.Instructions)
+        {
+            if (i.Operand == (object)before && !made.Contains(i))
+            {
+                i.Operand = made[0];
+            }
+        }
+    }
+
+    void patchLayout()
+    {
+        var dm = findMethod(dst, "QTTabBarLib.QTabControl", "LayoutTabItems");
+        var starts = findMethod(dst, "QTTabBarLib.SuperGroups", "startsRow");
+        var body = dm.Body;
+        var oi = body.Instructions;
+        Instruction wrapAt = null;
+        Instruction wrapBreak = null;
+        VariableDefinition wrapIndex = null;
+        Instruction capAt = null;
+        Instruction capBreak = null;
+        VariableDefinition capIndex = null;
+        var wrapHits = 0;
+        var capHits = 0;
+        for (var k = 4; k + 8 < oi.Count; k++)
+        {
+            if (oi[k].OpCode.Code != Code.Call || oi[k].Operand.ToString().IndexOf("QTabControl::CalculateWidth") < 0)
+            {
+                continue;
+            }
+            var width = storedLocal(oi[k + 1], body);
+            var added = loadedLocal(oi[k + 3], body);
+            if (width == null || added == null || oi[k + 2].OpCode.Code != Code.Ldloc_0)
+            {
+                continue;
+            }
+            if (added == width && oi[k + 4].OpCode.Code == Code.Add && oi[k + 5].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 6]) && callsGetItem(oi[k - 1]))
+            {
+                wrapAt = oi[k + 2];
+                wrapBreak = oi[k + 7];
+                wrapIndex = loadedLocal(oi[k - 2], body);
+                wrapHits++;
+            }
+            else if (added != width && oi[k + 4].OpCode.Code == Code.Add && loadedLocal(oi[k + 5], body) == width && oi[k + 6].OpCode.Code == Code.Add && oi[k + 7].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 8]) && callsGetItem(oi[k - 1]) && oi[k - 2].OpCode.Code == Code.Add && oi[k - 3].OpCode.Code == Code.Ldc_I4_1)
+            {
+                capAt = oi[k + 2];
+                capBreak = oi[k + 9];
+                capIndex = loadedLocal(oi[k - 4], body);
+                capHits++;
+            }
+        }
+        if (wrapHits != 1 || capHits != 1 || wrapIndex == null || capIndex == null)
+        {
+            throw new Exception("LayoutTabItems anchors: wrap " + wrapHits + ", cap " + capHits);
+        }
+        var il = body.GetILProcessor();
+        insertRowBreak(il, wrapAt, wrapBreak, wrapIndex, false, starts);
+        insertRowBreak(il, capAt, capBreak, capIndex, true, starts);
+        expandBranches(body);
     }
 }

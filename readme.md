@@ -25,12 +25,13 @@ A super group is a folder with a title and a color. Every tab inside that folder
 | Color | `#RRGGBB`, double-click to pick |
 | Color tabs | Draw the tabs of the group in the group color |
 | Group tabs | Keep the tabs of the group at the left of the tab bar |
+| Own row | Put the tabs of the group on a row of their own, needs `Group tabs` |
 
-Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs|group tabs|title|folder` per line:
+Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs|group tabs|own row|title|folder` per line:
 
 ```
-#FF0000|1|1|Work|C:\home
-#0000FF|1|0|Profile|%USERPROFILE%
+#FF0000|1|1|1|Work|C:\home
+#0000FF|1|0|0|Profile|%USERPROFILE%
 ```
 
 - The most specific folder wins.
@@ -38,8 +39,9 @@ Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs
 - Groups with the same title are one group.
 - Grouped tabs are ordered by group, then by their current position. The order is applied within 250 ms of a change and not while a mouse button is held.
 - A tab that navigates into or out of a group moves with it.
+- `Own row` needs `multiple row` in Options > Tabs. A row break is made before and after the group, so a group wider than the window wraps onto more rows. Groups without `Own row` share the rows of the other tabs.
 - Changes apply within a second, no restart.
-- `TabColorRules.txt` from older versions is read as groups with `Color tabs` on and `Group tabs` off until the first save. The old file is not changed.
+- `TabColorRules.txt` from older versions is read as groups with `Color tabs` on and the other two off until the first save. The old file is not changed.
 
 # Window merging
 An Explorer window opened by another app that bypasses window capture (for example "Show in explorer" in Desktop Plus) is merged into the most recently active Explorer window:
@@ -73,7 +75,7 @@ Programs that open a folder with the `explore` verb (for example "Show in explor
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
 - the `SuperGroups`, `SuperGroupsForm` and `WindowMerger` types, copied from the compiled source;
-- the group drawing hook in `QTabControl.DrawTab` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
+- the group drawing hook in `QTabControl.DrawTab`, the row break hooks in `QTabControl.LayoutTabItems` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
 - the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard) and `QTTabBarClass.AddStartUpTabs` (merging).
 
 Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
