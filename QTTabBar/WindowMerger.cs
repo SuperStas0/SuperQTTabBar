@@ -11,6 +11,7 @@ namespace QTTabBarLib
         const int firstPoll = 10;
         const int pollInterval = 10;
         const int selectionTimeout = 700;
+        const int keepInterval = 30;
         const string selectionValue = "StartUpSelection";
 
         static readonly ConditionalWeakTable<ExplorerManager, object> ownWindows = new ConditionalWeakTable<ExplorerManager, object>();
@@ -20,10 +21,12 @@ namespace QTTabBarLib
         {
             try
             {
+                var manager = tabBar.explorerManager;
                 if (ExplorerOpener.IsDirty)
                 {
-                    ownWindows.GetOrCreateValue(tabBar.explorerManager);
+                    ownWindows.GetOrCreateValue(manager);
                 }
+                new Keeper(manager).start();
             }
             catch (Exception ex)
             {
@@ -165,6 +168,58 @@ namespace QTTabBarLib
                     }
                 }
                 return true;
+            }
+        }
+
+        sealed class Keeper
+        {
+            readonly ExplorerManager manager;
+            readonly Timer timer = new Timer();
+            bool wasZoomed;
+            bool wasActive;
+
+            public Keeper(ExplorerManager manager)
+            {
+                this.manager = manager;
+            }
+
+            public void start()
+            {
+                var hwnd = manager.ExplorerHandle;
+                wasZoomed = PInvoke.IsZoomed(hwnd);
+                wasActive = PInvoke.GetForegroundWindow() == hwnd;
+                timer.Interval = keepInterval;
+                timer.Tick += onTick;
+                timer.Start();
+            }
+
+            void onTick(object sender, EventArgs e)
+            {
+                try
+                {
+                    var hwnd = manager.ExplorerHandle;
+                    if (!PInvoke.IsWindow(hwnd))
+                    {
+                        timer.Dispose();
+                        return;
+                    }
+                    var zoomed = PInvoke.IsZoomed(hwnd);
+                    var active = PInvoke.GetForegroundWindow() == hwnd;
+                    if (wasZoomed && !zoomed && active && !wasActive && !PInvoke.IsIconic(hwnd))
+                    {
+                        PInvoke.ShowWindow(hwnd, SHOWWINDOW.SHOWMAXIMIZED);
+                    }
+                    else
+                    {
+                        wasZoomed = zoomed;
+                    }
+                    wasActive = active;
+                }
+                catch (Exception ex)
+                {
+                    timer.Dispose();
+                    DebugUtil.AppendToCriticalExceptionLog(ex, null);
+                }
             }
         }
 

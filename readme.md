@@ -42,7 +42,19 @@ An Explorer window opened by another app that bypasses window capture (for examp
 - A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
 - The new window stays visible until its first navigation completes, then it is hidden.
 - If the merge fails, the new window is shown again and keeps working as a normal window.
-- A maximized target window stays maximized.
+
+# Maximized windows
+A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal at the same moment it becomes the active window. Un-maximizing by hand is not affected.
+
+# Navigation pane
+Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off. `sidebar.bat` removes or restores the registry value behind it, `HKCR\Folder\shell\explore\LaunchExplorerFlags`. It changes all programs that use the verb and needs an administrator command prompt.
+
+| Flag | Action |
+| --- | --- |
+| none | Show whether the pane is forced |
+| `-d` | Disable: delete the value |
+| `-e` | Enable: set the value to `0x18` again |
+| `-h` | Show help |
 
 # Patching
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
@@ -65,7 +77,7 @@ Run `build.bat [-c] [-i] [-r] [-n] [-h]`. Flags combine in any order, e.g. `buil
 | --- | --- |
 | `-c` | Clean: delete previous build output first |
 | `-i` | Install: replace the dll in the GAC (asks for administrator rights, restarts Explorer) |
-| `-r` | Release: package `QTTabBar.dll`, `install.ps1` and `install.bat` into `release\QTTabBar.zip` |
+| `-r` | Release: package `QTTabBar.dll`, `install.ps1`, `install.bat` and `sidebar.bat` into `release\QTTabBar.zip` |
 | `-n` | Nobuild: skip the build, reuse existing output (needs `-i` and/or `-r`, not with `-c`) |
 | `-h` | Show this help |
 

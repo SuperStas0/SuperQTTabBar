@@ -22,7 +22,7 @@ if not "%flags:h=%"=="%flags%" set "help=1"
 if defined help echo Usage: build.bat [-c] [-i] [-r] [-n] [-h]
 if defined help echo   -c  clean: delete previous build output first
 if defined help echo   -i  install: replace the dll in the GAC (asks for administrator rights, restarts Explorer)
-if defined help echo   -r  release: package QTTabBar.dll, install.ps1 and install.bat into release\QTTabBar.zip
+if defined help echo   -r  release: package QTTabBar.dll, install.ps1, install.bat and sidebar.bat into release\QTTabBar.zip
 if defined help echo   -n  nobuild: skip the build, reuse existing output (needs -i and/or -r, not with -c)
 if defined help echo   -h  show this help
 if defined help echo Build output: %~dp0bin\QTTabBar.dll
@@ -56,7 +56,7 @@ if defined install (
     if errorlevel 1 exit /b 1
 )
 if defined release (
-    powershell -NoProfile -Command "New-Item -ItemType Directory -Force release | Out-Null; Compress-Archive -Force -DestinationPath release\QTTabBar.zip -Path bin\QTTabBar.dll, install.ps1, install.bat"
+    powershell -NoProfile -Command "New-Item -ItemType Directory -Force release | Out-Null; Compress-Archive -Force -DestinationPath release\QTTabBar.zip -Path bin\QTTabBar.dll, install.ps1, install.bat, sidebar.bat"
     if errorlevel 1 exit /b 1
 )
 exit /b 0
