@@ -851,46 +851,48 @@ class Patcher
         return (i.OpCode.Code == Code.Callvirt || i.OpCode.Code == Code.Call) && i.Operand.ToString().IndexOf("::get_Item(") >= 0;
     }
 
-    void insertRowBreak(ILProcessor il, Instruction before, Instruction breakTo, VariableDefinition index, bool next, MethodDefinition starts)
+    static void retarget(MethodBody body, Instruction from, Instruction to, List<Instruction> except)
     {
-        var made = new List<Instruction>();
-        made.Add(Instruction.Create(OpCodes.Ldarg_0));
-        made.Add(Instruction.Create(OpCodes.Ldloc, index));
-        if (next)
+        foreach (var i in body.Instructions)
         {
-            made.Add(Instruction.Create(OpCodes.Ldc_I4_1));
-            made.Add(Instruction.Create(OpCodes.Add));
+            if (i.Operand == (object)from && !except.Contains(i))
+            {
+                i.Operand = to;
+            }
         }
-        made.Add(Instruction.Create(OpCodes.Call, starts));
-        made.Add(Instruction.Create(OpCodes.Brtrue, breakTo));
+    }
+
+    static void insertAll(ILProcessor il, Instruction before, List<Instruction> made)
+    {
         foreach (var n in made)
         {
             il.InsertBefore(before, n);
         }
-        foreach (var i in il.Body.Instructions)
-        {
-            if (i.Operand == (object)before && !made.Contains(i))
-            {
-                i.Operand = made[0];
-            }
-        }
+        retarget(il.Body, before, made[0], made);
     }
 
     void patchLayout()
     {
         var dm = findMethod(dst, "QTTabBarLib.QTabControl", "LayoutTabItems");
-        var starts = findMethod(dst, "QTTabBarLib.SuperGroups", "startsRow");
+        var breaks = findMethod(dst, "QTTabBarLib.SuperGroups", "breaksBefore");
+        var offset = findMethod(dst, "QTTabBarLib.SuperGroups", "rowOffset");
         var body = dm.Body;
         var oi = body.Instructions;
+        var wrapHits = 0;
+        var capHits = 0;
+        var wrapPos = -1;
+        var capPos = -1;
+        VariableDefinition index = null;
+        VariableDefinition wrapWidth = null;
+        VariableDefinition prevWidth = null;
+        VariableDefinition nextWidth = null;
         Instruction wrapAt = null;
         Instruction wrapBreak = null;
-        VariableDefinition wrapIndex = null;
+        Instruction resetLoad = null;
         Instruction capAt = null;
         Instruction capBreak = null;
         VariableDefinition capIndex = null;
-        var wrapHits = 0;
-        var capHits = 0;
-        for (var k = 4; k + 8 < oi.Count; k++)
+        for (var k = 4; k + 12 < oi.Count; k++)
         {
             if (oi[k].OpCode.Code != Code.Call || oi[k].Operand.ToString().IndexOf("QTabControl::CalculateWidth") < 0)
             {
@@ -898,32 +900,112 @@ class Patcher
             }
             var width = storedLocal(oi[k + 1], body);
             var added = loadedLocal(oi[k + 3], body);
-            if (width == null || added == null || oi[k + 2].OpCode.Code != Code.Ldloc_0)
+            if (width == null || added == null || oi[k + 2].OpCode.Code != Code.Ldloc_0 || !callsGetItem(oi[k - 1]))
             {
                 continue;
             }
-            if (added == width && oi[k + 4].OpCode.Code == Code.Add && oi[k + 5].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 6]) && callsGetItem(oi[k - 1]))
+            if (added == width && oi[k + 4].OpCode.Code == Code.Add && oi[k + 5].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 6]))
             {
+                if (oi[k + 11].OpCode.Code != Code.Ldc_I4_0 || oi[k + 12].OpCode.Code != Code.Stloc_0)
+                {
+                    throw new Exception("LayoutTabItems wrap block shape unexpected");
+                }
                 wrapAt = oi[k + 2];
                 wrapBreak = oi[k + 7];
-                wrapIndex = loadedLocal(oi[k - 2], body);
+                resetLoad = oi[k + 11];
+                index = loadedLocal(oi[k - 2], body);
+                wrapWidth = width;
+                wrapPos = k;
                 wrapHits++;
             }
-            else if (added != width && oi[k + 4].OpCode.Code == Code.Add && loadedLocal(oi[k + 5], body) == width && oi[k + 6].OpCode.Code == Code.Add && oi[k + 7].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 8]) && callsGetItem(oi[k - 1]) && oi[k - 2].OpCode.Code == Code.Add && oi[k - 3].OpCode.Code == Code.Ldc_I4_1)
+            else if (added != width && oi[k + 4].OpCode.Code == Code.Add && loadedLocal(oi[k + 5], body) == width && oi[k + 6].OpCode.Code == Code.Add && oi[k + 7].OpCode.Code == Code.Ldloc_1 && isLess(oi[k + 8]) && oi[k - 2].OpCode.Code == Code.Add && oi[k - 3].OpCode.Code == Code.Ldc_I4_1)
             {
                 capAt = oi[k + 2];
                 capBreak = oi[k + 9];
                 capIndex = loadedLocal(oi[k - 4], body);
+                prevWidth = added;
+                nextWidth = width;
+                capPos = k;
                 capHits++;
             }
         }
-        if (wrapHits != 1 || capHits != 1 || wrapIndex == null || capIndex == null)
+        if (wrapHits != 1 || capHits != 1 || index == null || index != capIndex || wrapPos > capPos)
         {
             throw new Exception("LayoutTabItems anchors: wrap " + wrapHits + ", cap " + capHits);
         }
+        Instruction initLoad = null;
+        var initHits = 0;
+        for (var k = 0; k + 1 < wrapPos; k++)
+        {
+            if (oi[k].OpCode.Code == Code.Ldc_I4_0 && storedLocal(oi[k + 1], body) == index)
+            {
+                initLoad = oi[k];
+                initHits++;
+            }
+        }
+        Instruction leftTest = null;
+        var leftHits = 0;
+        for (var k = wrapPos; k + 1 < capPos; k++)
+        {
+            if (oi[k].OpCode.Code == Code.Ldloc_0 && (oi[k + 1].OpCode.Code == Code.Brtrue || oi[k + 1].OpCode.Code == Code.Brtrue_S))
+            {
+                leftTest = oi[k + 1];
+                leftHits++;
+            }
+        }
+        if (initHits != 1 || leftHits != 1)
+        {
+            throw new Exception("LayoutTabItems anchors: init " + initHits + ", left " + leftHits);
+        }
+
         var il = body.GetILProcessor();
-        insertRowBreak(il, wrapAt, wrapBreak, wrapIndex, false, starts);
-        insertRowBreak(il, capAt, capBreak, capIndex, true, starts);
+        var made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldc_I4_0));
+        made.Add(Instruction.Create(OpCodes.Call, offset));
+        made.Add(Instruction.Create(OpCodes.Stloc_0));
+        insertAll(il, initLoad, made);
+
+        made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, index));
+        made.Add(Instruction.Create(OpCodes.Ldloc_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, wrapWidth));
+        made.Add(Instruction.Create(OpCodes.Ldloc_1));
+        made.Add(Instruction.Create(OpCodes.Call, breaks));
+        made.Add(Instruction.Create(OpCodes.Brtrue, wrapBreak));
+        insertAll(il, wrapAt, made);
+
+        made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, index));
+        insertAll(il, resetLoad, made);
+        resetLoad.OpCode = OpCodes.Call;
+        resetLoad.Operand = offset;
+
+        made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, index));
+        made.Add(Instruction.Create(OpCodes.Call, offset));
+        made.Add(Instruction.Create(OpCodes.Sub));
+        foreach (var n in made)
+        {
+            il.InsertBefore(leftTest, n);
+        }
+
+        made = new List<Instruction>();
+        made.Add(Instruction.Create(OpCodes.Ldarg_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, index));
+        made.Add(Instruction.Create(OpCodes.Ldc_I4_1));
+        made.Add(Instruction.Create(OpCodes.Add));
+        made.Add(Instruction.Create(OpCodes.Ldloc_0));
+        made.Add(Instruction.Create(OpCodes.Ldloc, prevWidth));
+        made.Add(Instruction.Create(OpCodes.Add));
+        made.Add(Instruction.Create(OpCodes.Ldloc, nextWidth));
+        made.Add(Instruction.Create(OpCodes.Ldloc_1));
+        made.Add(Instruction.Create(OpCodes.Call, breaks));
+        made.Add(Instruction.Create(OpCodes.Brtrue, capBreak));
+        insertAll(il, capAt, made);
         expandBranches(body);
     }
 }

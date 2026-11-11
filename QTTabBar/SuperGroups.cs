@@ -29,6 +29,7 @@ namespace QTTabBarLib
         }
 
         const int groupInterval = 250;
+        const TextFormatFlags labelFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
 
         static readonly ConditionalWeakTable<QTabItem, Chip> chips = new ConditionalWeakTable<QTabItem, Chip>();
         static readonly object sync = new object();
@@ -38,6 +39,8 @@ namespace QTTabBarLib
         static DateTime lastWrite = DateTime.MinValue;
         static int lastCheck;
         static int version;
+        static string labelKey = string.Empty;
+        static int labelCached;
 
         public static string filePath
         {
@@ -315,8 +318,78 @@ namespace QTTabBarLib
                 var entry = match(item.CurrentPath);
                 if (entry != null)
                 {
-                    drawChip(g, rect, chip.title, ColorTranslator.FromWin32(entry.color), scaling);
+                    if (entry.groupTabs && entry.ownRow)
+                    {
+                        drawLabel(g, item.Bounds, chip.title, ColorTranslator.FromWin32(entry.color), scaling);
+                    }
+                    else
+                    {
+                        drawChip(g, rect, chip.title, ColorTranslator.FromWin32(entry.color), scaling);
+                    }
                 }
+            }
+        }
+
+        static Font labelFont(int tabHeight)
+        {
+            return new Font("Segoe UI", Math.Max(8f, tabHeight * 0.58f), FontStyle.Bold, GraphicsUnit.Pixel);
+        }
+
+        static int labelWidth(QTabControl control)
+        {
+            var all = snapshot();
+            var height = control.ScaledTabHeight;
+            var key = control.Scaling + "|" + height + "|" + version;
+            lock (sync)
+            {
+                if (key == labelKey)
+                {
+                    return labelCached;
+                }
+            }
+            var width = 0;
+            using (var font = labelFont(height))
+            {
+                foreach (var entry in all)
+                {
+                    if (entry.groupTabs && entry.ownRow && entry.title.Length > 0)
+                    {
+                        width = Math.Max(width, TextRenderer.MeasureText(entry.title, font, new Size(int.MaxValue, int.MaxValue), labelFlags).Width);
+                    }
+                }
+            }
+            var pad = Graphic.ScaleBy(control.Scaling, 6);
+            width = Math.Min(Math.Max(width + pad * 2, Graphic.ScaleBy(control.Scaling, 48)), Graphic.ScaleBy(control.Scaling, 200));
+            lock (sync)
+            {
+                labelKey = key;
+                labelCached = width;
+            }
+            return width;
+        }
+
+        static void drawLabel(Graphics g, Rectangle bounds, string title, Color back, float scaling)
+        {
+            int width;
+            lock (sync)
+            {
+                width = labelCached;
+            }
+            if (width <= 0)
+            {
+                return;
+            }
+            var gap = Graphic.ScaleBy(scaling, 2);
+            var area = new Rectangle(bounds.Left - width, bounds.Top, width - gap, bounds.Height);
+            using (var font = labelFont(Graphic.ScaleBy(scaling, Config.TabHeight)))
+            {
+                using (var brush = new SolidBrush(back))
+                {
+                    g.FillRectangle(brush, area);
+                }
+                var fore = back.GetBrightness() > 0.5f ? Color.Black : Color.White;
+                var pad = Graphic.ScaleBy(scaling, 6);
+                TextRenderer.DrawText(g, title, font, new Rectangle(area.Left + pad, area.Top, area.Width - pad * 2, area.Height), fore, labelFlags);
             }
         }
 
@@ -350,13 +423,27 @@ namespace QTTabBarLib
             return entry != null && entry.groupTabs && entry.ownRow ? entry.key : string.Empty;
         }
 
-        public static bool startsRow(QTabControl control, int index)
+        public static int rowOffset(QTabControl control, int index)
         {
-            if (index <= 0 || index >= control.Tabs.Count)
+            if (index < 0 || index >= control.Tabs.Count)
+            {
+                return 0;
+            }
+            return rowKey(control.Tabs[index]).Length > 0 ? labelWidth(control) : 0;
+        }
+
+        public static bool breaksBefore(QTabControl control, int index, int used, int width, int limit)
+        {
+            var tabs = control.Tabs;
+            if (index <= 0 || index >= tabs.Count)
             {
                 return false;
             }
-            return rowKey(control.Tabs[index - 1]) != rowKey(control.Tabs[index]);
+            if (rowKey(tabs[index - 1]) != rowKey(tabs[index]))
+            {
+                return true;
+            }
+            return index == tabs.Count - 1 && control.PlusButton && used > rowOffset(control, index) && used + width + Graphic.ScaleBy(control.Scaling, 36) > limit;
         }
 
         public static void attach(QTTabBarClass tabBar)
@@ -495,7 +582,7 @@ namespace QTTabBarLib
                     if (groupOf[i] >= 0 && !seen.Contains(groupOf[i]))
                     {
                         seen.Add(groupOf[i]);
-                        if (matches[i].title.Length > 0)
+                        if (matches[i].title.Length > 0 || matches[i].ownRow)
                         {
                             want = matches[i].title;
                         }

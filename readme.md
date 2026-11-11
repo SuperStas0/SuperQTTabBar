@@ -20,7 +20,7 @@ A super group is a folder with a title and a color. Every tab inside that folder
 
 | Column | Meaning |
 | --- | --- |
-| Title | Name shown on the first tab of the group |
+| Title | Name shown on the first tab of the group, or at the left of the row with `Own row` |
 | Folder | Folder the group applies to, environment variables are expanded |
 | Color | `#RRGGBB`, double-click to pick |
 | Color tabs | Draw the tabs of the group in the group color |
@@ -40,6 +40,8 @@ Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs
 - Grouped tabs are ordered by group, then by their current position. The order is applied within 250 ms of a change and not while a mouse button is held.
 - A tab that navigates into or out of a group moves with it.
 - `Own row` needs `multiple row` in Options > Tabs. A row break is made before and after the group, so a group wider than the window wraps onto more rows. Groups without `Own row` share the rows of the other tabs.
+- With `Own row` the title is drawn in a label at the left of the row and the tabs start after it. All labels have the same width, that of the longest title (at least 48 and at most 200 pixels at 100% scaling), and the text height follows the tab height.
+- In `multiple row` mode the last tab moves to a new row when the new tab button would not fit after it.
 - Changes apply within a second, no restart.
 - `TabColorRules.txt` from older versions is read as groups with `Color tabs` on and the other two off until the first save. The old file is not changed.
 
@@ -75,7 +77,7 @@ Programs that open a folder with the `explore` verb (for example "Show in explor
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
 - the `SuperGroups`, `SuperGroupsForm` and `WindowMerger` types, copied from the compiled source;
-- the group drawing hook in `QTabControl.DrawTab`, the row break hooks in `QTabControl.LayoutTabItems` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
+- the group drawing hook in `QTabControl.DrawTab`, the row break, row offset and new tab button hooks in `QTabControl.LayoutTabItems` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
 - the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard) and `QTTabBarClass.AddStartUpTabs` (merging).
 
 Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
