@@ -40,7 +40,7 @@ Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs
 - Grouped tabs are ordered by group, then by their current position. The order is applied within 250 ms of a change and not while a mouse button is held.
 - A tab that navigates into or out of a group moves with it.
 - `Own row` needs `multiple row` in Options > Tabs. A row break is made before and after the group, so a group wider than the window wraps onto more rows. Groups without `Own row` share the rows of the other tabs.
-- With `Own row` the title is drawn in a label at the left of the row and the tabs start after it. All labels have the same width, that of the longest title (at least 48 and at most 200 pixels at 100% scaling), and the text height follows the tab height.
+- With `Own row` the title is drawn in a label at the left of the row and the tabs start after it. All labels have the same width, that of the longest title (at least 48 and at most 200 pixels at 100% scaling), and the text height follows the tab height. Titles are centered and drawn in white with a black outline.
 - In `multiple row` mode the last tab moves to a new row when the new tab button would not fit after it.
 - Changes apply within a second, no restart.
 - `TabColorRules.txt` from older versions is read as groups with `Color tabs` on and the other two off until the first save. The old file is not changed.

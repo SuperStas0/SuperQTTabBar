@@ -29,7 +29,7 @@ namespace QTTabBarLib
         }
 
         const int groupInterval = 250;
-        const TextFormatFlags labelFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
+        const TextFormatFlags labelFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter;
 
         static readonly ConditionalWeakTable<QTabItem, Chip> chips = new ConditionalWeakTable<QTabItem, Chip>();
         static readonly object sync = new object();
@@ -330,6 +330,21 @@ namespace QTTabBarLib
             }
         }
 
+        static void drawText(Graphics g, string text, Font font, Rectangle area, TextFormatFlags flags)
+        {
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    if (dx != 0 || dy != 0)
+                    {
+                        TextRenderer.DrawText(g, text, font, new Rectangle(area.X + dx, area.Y + dy, area.Width, area.Height), Color.Black, flags);
+                    }
+                }
+            }
+            TextRenderer.DrawText(g, text, font, area, Color.White, flags);
+        }
+
         static Font labelFont(int tabHeight)
         {
             return new Font("Segoe UI", Math.Max(8f, tabHeight * 0.58f), FontStyle.Bold, GraphicsUnit.Pixel);
@@ -387,9 +402,8 @@ namespace QTTabBarLib
                 {
                     g.FillRectangle(brush, area);
                 }
-                var fore = back.GetBrightness() > 0.5f ? Color.Black : Color.White;
                 var pad = Graphic.ScaleBy(scaling, 6);
-                TextRenderer.DrawText(g, title, font, new Rectangle(area.Left + pad, area.Top, area.Width - pad * 2, area.Height), fore, labelFlags);
+                drawText(g, title, font, new Rectangle(area.Left + pad, area.Top, area.Width - pad * 2, area.Height), labelFlags);
             }
         }
 
@@ -401,7 +415,7 @@ namespace QTTabBarLib
             }
             using (var font = new Font("Segoe UI", 7f * scaling, FontStyle.Bold))
             {
-                var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter;
+                var flags = labelFlags;
                 var size = TextRenderer.MeasureText(g, title, font, new Size(int.MaxValue, int.MaxValue), flags);
                 var pad = (int)(3 * scaling);
                 var width = Math.Min(size.Width + pad * 2, rect.Width * 2 / 5);
@@ -412,8 +426,7 @@ namespace QTTabBarLib
                 {
                     g.FillRectangle(brush, x, y, width, height);
                 }
-                var fore = back.GetBrightness() > 0.5f ? Color.Black : Color.White;
-                TextRenderer.DrawText(g, title, font, new Rectangle(x + pad, y, width - pad * 2, height), fore, flags);
+                drawText(g, title, font, new Rectangle(x + pad, y, width - pad * 2, height), flags);
             }
         }
 
