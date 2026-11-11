@@ -13,7 +13,7 @@ class Patcher
     Dictionary<TypeDefinition, TypeDefinition> tmap = new Dictionary<TypeDefinition, TypeDefinition>();
     Dictionary<MethodDefinition, MethodDefinition> mmap = new Dictionary<MethodDefinition, MethodDefinition>();
     Dictionary<FieldDefinition, FieldDefinition> fmap = new Dictionary<FieldDefinition, FieldDefinition>();
-    static string[] rootNames = new string[] { "QTTabBarLib.TabColorRules", "QTTabBarLib.TabColorRulesForm", "QTTabBarLib.WindowMerger" };
+    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger" };
 
     static int Main(string[] args)
     {
@@ -650,7 +650,7 @@ class Patcher
                 break;
             }
         }
-        if (end < 0 || si[end - 1].ToString().IndexOf("TabColorRulesForm::showEditor") < 0)
+        if (end < 0 || si[end - 1].ToString().IndexOf("SuperGroupsForm::showEditor") < 0)
         {
             throw new Exception("unexpected OnMouseDown patch shape");
         }
@@ -757,7 +757,7 @@ class Patcher
         for (var k = 0; k + 1 < si.Count; k++)
         {
             if (si[k + 1].OpCode.Code == Code.Callvirt && si[k + 1].Operand.ToString().IndexOf("QTabItem::get_CurrentPath()") >= 0
-                && si[k + 2].Operand != null && si[k + 2].Operand.ToString().IndexOf("TabColorRules::getColor") >= 0)
+                && si[k + 2].Operand != null && si[k + 2].Operand.ToString().IndexOf("SuperGroups::getColor") >= 0)
             {
                 lo = k;
                 break;
@@ -769,7 +769,7 @@ class Patcher
         }
         for (var k = lo; k < si.Count; k++)
         {
-            if (si[k].OpCode.Code == Code.Call && si[k].Operand.ToString().IndexOf("Graphic::DrawGroupColor") >= 0)
+            if (si[k].OpCode.Code == Code.Call && si[k].Operand.ToString().IndexOf("SuperGroups::paint") >= 0)
             {
                 hi = k;
                 break;

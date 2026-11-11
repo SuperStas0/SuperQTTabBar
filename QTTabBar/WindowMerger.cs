@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows.Forms;
 using QTTabBarLib.Interop;
 
@@ -29,8 +26,8 @@ namespace QTTabBarLib
                 {
                     ownWindows.GetOrCreateValue(manager);
                 }
-                log("begin " + state(manager.ExplorerHandle) + " dirty=" + ExplorerOpener.IsDirty + " tabs=" + tabBar.tabControl.TabCount);
                 new Keeper(manager).start();
+                SuperGroups.attach(tabBar);
             }
             catch (Exception ex)
             {
@@ -71,7 +68,6 @@ namespace QTTabBarLib
                     }
                 }
                 merging.GetOrCreateValue(manager);
-                log("merge started " + state(manager.ExplorerHandle) + " local=" + (target != null));
                 new Job(manager, target, remote, idl).start();
                 return true;
             }
@@ -80,47 +76,6 @@ namespace QTTabBarLib
                 DebugUtil.AppendToCriticalExceptionLog(ex, null);
             }
             return false;
-        }
-
-        static string state(IntPtr hwnd)
-        {
-            return "hwnd=0x" + ((long)hwnd).ToString("X") + " zoomed=" + PInvoke.IsZoomed(hwnd) + " iconic=" + PInvoke.IsIconic(hwnd) + " visible=" + PInvoke.IsWindowVisible(hwnd) + " active=" + (PInvoke.GetForegroundWindow() == hwnd);
-        }
-
-        static string foreground()
-        {
-            try
-            {
-                var hwnd = PInvoke.GetForegroundWindow();
-                int pid;
-                PInvoke.GetWindowThreadProcessId(hwnd, out pid);
-                using (var process = Process.GetProcessById(pid))
-                {
-                    return "0x" + ((long)hwnd).ToString("X") + " " + PInvoke.GetClassName(hwnd) + " " + process.ProcessName;
-                }
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        static void log(string text)
-        {
-            try
-            {
-                var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QTTabBar", "WindowState.log");
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                var info = new FileInfo(path);
-                if (info.Exists && info.Length > 262144)
-                {
-                    File.Delete(path);
-                }
-                File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss.fff") + " p" + PInvoke.GetCurrentProcessId() + " " + text + Environment.NewLine, new UTF8Encoding(false));
-            }
-            catch
-            {
-            }
         }
 
         static bool isCapturable(byte[] idl)
@@ -223,7 +178,6 @@ namespace QTTabBarLib
             readonly Timer timer = new Timer();
             bool wasZoomed;
             bool wasActive;
-            string last;
 
             public Keeper(ExplorerManager manager)
             {
@@ -235,8 +189,6 @@ namespace QTTabBarLib
                 var hwnd = manager.ExplorerHandle;
                 wasZoomed = PInvoke.IsZoomed(hwnd);
                 wasActive = PInvoke.GetForegroundWindow() == hwnd;
-                last = state(hwnd);
-                log("watch " + last);
                 timer.Interval = keepInterval;
                 timer.Tick += onTick;
                 timer.Start();
@@ -254,15 +206,8 @@ namespace QTTabBarLib
                     }
                     var zoomed = PInvoke.IsZoomed(hwnd);
                     var active = PInvoke.GetForegroundWindow() == hwnd;
-                    var now = state(hwnd);
-                    if (now != last)
-                    {
-                        last = now;
-                        log("change " + now + " foreground=" + foreground());
-                    }
                     if (wasZoomed && !zoomed && !(active && wasActive) && !PInvoke.IsIconic(hwnd))
                     {
-                        log("guard maximized " + now);
                         PInvoke.ShowWindow(hwnd, SHOWWINDOW.SHOWMAXIMIZED);
                     }
                     else

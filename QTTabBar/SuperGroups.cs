@@ -1,0 +1,779 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Windows.Forms;
+
+namespace QTTabBarLib
+{
+    static class SuperGroups
+    {
+        public sealed class Entry
+        {
+            public string title;
+            public string folder;
+            public string path;
+            public int color;
+            public bool colorTabs;
+            public bool groupTabs;
+            public string key;
+        }
+
+        sealed class Chip
+        {
+            public string title;
+        }
+
+        const int groupInterval = 250;
+
+        static readonly ConditionalWeakTable<QTabItem, Chip> chips = new ConditionalWeakTable<QTabItem, Chip>();
+        static readonly object sync = new object();
+        static List<Entry> entries = new List<Entry>();
+        static List<Entry> specific = new List<Entry>();
+        static Dictionary<string, Entry> cache = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+        static DateTime lastWrite = DateTime.MinValue;
+        static int lastCheck;
+
+        public static string filePath
+        {
+            get
+            {
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QTTabBar", "SuperGroups.txt");
+            }
+        }
+
+        static string legacyPath
+        {
+            get
+            {
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QTTabBar", "TabColorRules.txt");
+            }
+        }
+
+        static string normalize(string path)
+        {
+            return Environment.ExpandEnvironmentVariables(path.Trim()).TrimEnd('\\') + "\\";
+        }
+
+        public static bool tryParseHex(string text, out Color color)
+        {
+            color = Color.Empty;
+            if (text == null)
+            {
+                return false;
+            }
+            text = text.Trim();
+            if (text.Length == 7 && text[0] == '#')
+            {
+                if (int.TryParse(text.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                {
+                    color = Color.FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static string toHex(Color color)
+        {
+            return string.Format("#{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B);
+        }
+
+        public static string cleanTitle(string title)
+        {
+            return (title ?? string.Empty).Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ').Trim();
+        }
+
+        public static string makeLine(Color color, bool colorTabs, bool groupTabs, string title, string folder)
+        {
+            return toHex(color) + "|" + (colorTabs ? "1" : "0") + "|" + (groupTabs ? "1" : "0") + "|" + cleanTitle(title) + "|" + folder.Trim();
+        }
+
+        public static string folderName(string folder)
+        {
+            var name = Path.GetFileName(Environment.ExpandEnvironmentVariables(folder.Trim()).TrimEnd('\\'));
+            return name.Length > 0 ? name : folder.Trim();
+        }
+
+        public static Entry parseLine(string line)
+        {
+            var parts = line.Split('|');
+            if (parts.Length != 5 || !tryParseHex(parts[0], out var color) || parts[4].Trim().Length == 0)
+            {
+                return null;
+            }
+            var entry = new Entry();
+            entry.title = cleanTitle(parts[3]);
+            entry.folder = parts[4].Trim();
+            entry.path = normalize(entry.folder);
+            entry.color = ColorTranslator.ToWin32(color);
+            entry.colorTabs = parts[1] == "1";
+            entry.groupTabs = parts[2] == "1";
+            entry.key = entry.title.Length > 0 ? entry.title.ToLowerInvariant() : entry.path.ToLowerInvariant();
+            return entry;
+        }
+
+        static string convertLegacy(string line)
+        {
+            if (line.Length > 8 && line[7] == '|' && tryParseHex(line.Substring(0, 7), out var color))
+            {
+                var folder = line.Substring(8).Trim();
+                if (folder.Length > 0)
+                {
+                    return makeLine(color, true, false, folderName(folder), folder);
+                }
+            }
+            return null;
+        }
+
+        public static string[] readLines()
+        {
+            try
+            {
+                if (File.Exists(filePath))
+                {
+                    return File.ReadAllLines(filePath, Encoding.UTF8);
+                }
+                if (File.Exists(legacyPath))
+                {
+                    var lines = new List<string>();
+                    foreach (var line in File.ReadAllLines(legacyPath, Encoding.UTF8))
+                    {
+                        var converted = convertLegacy(line);
+                        if (converted != null)
+                        {
+                            lines.Add(converted);
+                        }
+                    }
+                    return lines.ToArray();
+                }
+            }
+            catch
+            {
+            }
+            return new string[0];
+        }
+
+        public static void writeLines(string[] lines)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+                var temp = filePath + ".tmp";
+                File.WriteAllLines(temp, lines, new UTF8Encoding(false));
+                if (File.Exists(filePath))
+                {
+                    File.Replace(temp, filePath, null);
+                }
+                else
+                {
+                    File.Move(temp, filePath);
+                }
+            }
+            catch
+            {
+            }
+            reload();
+        }
+
+        static DateTime currentWrite()
+        {
+            if (File.Exists(filePath))
+            {
+                return File.GetLastWriteTimeUtc(filePath);
+            }
+            if (File.Exists(legacyPath))
+            {
+                return File.GetLastWriteTimeUtc(legacyPath);
+            }
+            return DateTime.MinValue;
+        }
+
+        static void reload()
+        {
+            var list = new List<Entry>();
+            try
+            {
+                lastWrite = currentWrite();
+                foreach (var line in readLines())
+                {
+                    var entry = parseLine(line);
+                    if (entry != null)
+                    {
+                        list.Add(entry);
+                    }
+                }
+            }
+            catch
+            {
+            }
+            var sorted = new List<Entry>();
+            foreach (var entry in list)
+            {
+                var at = sorted.Count;
+                for (var i = 0; i < sorted.Count; i++)
+                {
+                    if (entry.path.Length > sorted[i].path.Length)
+                    {
+                        at = i;
+                        break;
+                    }
+                }
+                sorted.Insert(at, entry);
+            }
+            lock (sync)
+            {
+                entries = list;
+                specific = sorted;
+                cache = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        static void refresh()
+        {
+            var now = Environment.TickCount;
+            if (lastCheck == 0 || now - lastCheck > 1000)
+            {
+                lastCheck = now;
+                if (currentWrite() != lastWrite)
+                {
+                    reload();
+                }
+            }
+        }
+
+        static List<Entry> snapshot()
+        {
+            refresh();
+            lock (sync)
+            {
+                return entries;
+            }
+        }
+
+        public static Entry match(string tabPath)
+        {
+            if (string.IsNullOrEmpty(tabPath))
+            {
+                return null;
+            }
+            refresh();
+            List<Entry> current;
+            lock (sync)
+            {
+                if (cache.TryGetValue(tabPath, out var cached))
+                {
+                    return cached;
+                }
+                current = specific;
+            }
+            var path = tabPath.TrimEnd('\\') + "\\";
+            Entry found = null;
+            for (var i = 0; i < current.Count; i++)
+            {
+                if (path.StartsWith(current[i].path, StringComparison.OrdinalIgnoreCase))
+                {
+                    found = current[i];
+                    break;
+                }
+            }
+            lock (sync)
+            {
+                if (current == specific)
+                {
+                    if (cache.Count > 1024)
+                    {
+                        cache.Clear();
+                    }
+                    cache[tabPath] = found;
+                }
+            }
+            return found;
+        }
+
+        public static int getColor(string tabPath)
+        {
+            var entry = match(tabPath);
+            return entry != null && entry.colorTabs ? entry.color : -1;
+        }
+
+        public static void paint(Graphics g, Rectangle rect, bool selected, int color, bool classic, float scaling, QTabItem item)
+        {
+            if (color != -1)
+            {
+                Graphic.DrawGroupColor(g, rect, selected, color, false, classic, scaling);
+            }
+            if (chips.TryGetValue(item, out var chip))
+            {
+                var entry = match(item.CurrentPath);
+                if (entry != null)
+                {
+                    drawChip(g, rect, chip.title, ColorTranslator.FromWin32(entry.color), scaling);
+                }
+            }
+        }
+
+        static void drawChip(Graphics g, Rectangle rect, string title, Color back, float scaling)
+        {
+            if (rect.Width < (int)(80 * scaling))
+            {
+                return;
+            }
+            using (var font = new Font("Segoe UI", 7f * scaling, FontStyle.Bold))
+            {
+                var flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter;
+                var size = TextRenderer.MeasureText(g, title, font, new Size(int.MaxValue, int.MaxValue), flags);
+                var pad = (int)(3 * scaling);
+                var width = Math.Min(size.Width + pad * 2, rect.Width * 2 / 5);
+                var height = size.Height + 2;
+                var x = rect.Right - width - (int)(22 * scaling);
+                var y = rect.Top + 1;
+                using (var brush = new SolidBrush(back))
+                {
+                    g.FillRectangle(brush, x, y, width, height);
+                }
+                var fore = back.GetBrightness() > 0.5f ? Color.Black : Color.White;
+                TextRenderer.DrawText(g, title, font, new Rectangle(x + pad, y, width - pad * 2, height), fore, flags);
+            }
+        }
+
+        public static void attach(QTTabBarClass tabBar)
+        {
+            new Grouper(tabBar).start();
+        }
+
+        sealed class Grouper
+        {
+            readonly QTTabBarClass tabBar;
+            readonly Timer timer = new Timer();
+
+            public Grouper(QTTabBarClass tabBar)
+            {
+                this.tabBar = tabBar;
+            }
+
+            public void start()
+            {
+                timer.Interval = groupInterval;
+                timer.Tick += onTick;
+                timer.Start();
+            }
+
+            void onTick(object sender, EventArgs e)
+            {
+                try
+                {
+                    var control = tabBar.tabControl;
+                    if (control == null || control.IsDisposed)
+                    {
+                        timer.Dispose();
+                        return;
+                    }
+                    if (Control.MouseButtons != MouseButtons.None)
+                    {
+                        return;
+                    }
+                    arrange(control);
+                }
+                catch (Exception ex)
+                {
+                    timer.Dispose();
+                    DebugUtil.AppendToCriticalExceptionLog(ex, null);
+                }
+            }
+
+            void arrange(QTabControl control)
+            {
+                var all = snapshot();
+                var keys = new List<string>();
+                foreach (var entry in all)
+                {
+                    if (entry.groupTabs && !keys.Contains(entry.key))
+                    {
+                        keys.Add(entry.key);
+                    }
+                }
+                var tabs = new List<QTabItem>(control.Tabs);
+                var matches = new Entry[tabs.Count];
+                var groupOf = new int[tabs.Count];
+                for (var i = 0; i < tabs.Count; i++)
+                {
+                    var entry = match(tabs[i].CurrentPath);
+                    groupOf[i] = -1;
+                    if (entry != null && entry.groupTabs)
+                    {
+                        matches[i] = entry;
+                        groupOf[i] = keys.IndexOf(entry.key);
+                    }
+                }
+                var order = new List<int>();
+                for (var group = 0; group < keys.Count; group++)
+                {
+                    for (var i = 0; i < tabs.Count; i++)
+                    {
+                        if (groupOf[i] == group)
+                        {
+                            order.Add(i);
+                        }
+                    }
+                }
+                for (var i = 0; i < tabs.Count; i++)
+                {
+                    if (groupOf[i] < 0)
+                    {
+                        order.Add(i);
+                    }
+                }
+                var moved = false;
+                for (var p = 0; p < order.Count; p++)
+                {
+                    if (order[p] != p)
+                    {
+                        moved = true;
+                        break;
+                    }
+                }
+                if (moved)
+                {
+                    control.SuspendTabLayout(false);
+                    try
+                    {
+                        for (var p = 0; p < order.Count; p++)
+                        {
+                            var index = control.Tabs.IndexOf(tabs[order[p]]);
+                            if (index >= 0 && index != p)
+                            {
+                                control.Tabs.Swap(index, p);
+                            }
+                        }
+                        if (control.SelectedTab != null)
+                        {
+                            control.EnsureVisible(control.SelectedTab);
+                        }
+                    }
+                    finally
+                    {
+                        control.ResumeTabLayout();
+                    }
+                }
+                var changed = moved;
+                var seen = new List<int>();
+                for (var p = 0; p < order.Count; p++)
+                {
+                    var i = order[p];
+                    string want = null;
+                    if (groupOf[i] >= 0 && !seen.Contains(groupOf[i]))
+                    {
+                        seen.Add(groupOf[i]);
+                        if (matches[i].title.Length > 0)
+                        {
+                            want = matches[i].title;
+                        }
+                    }
+                    var has = chips.TryGetValue(tabs[i], out var chip);
+                    if ((has ? chip.title : null) != want)
+                    {
+                        if (has)
+                        {
+                            chips.Remove(tabs[i]);
+                        }
+                        if (want != null)
+                        {
+                            var made = new Chip();
+                            made.title = want;
+                            chips.Add(tabs[i], made);
+                        }
+                        changed = true;
+                    }
+                }
+                if (changed)
+                {
+                    control.Invalidate();
+                }
+            }
+        }
+    }
+
+    sealed class SuperGroupsForm : Form
+    {
+        const string defaultColor = "#E04040";
+
+        static SuperGroupsForm instance;
+        Control owner;
+        DataGridView grid;
+        bool loading;
+
+        public static void showEditor(Control tabControl)
+        {
+            if (instance == null || instance.IsDisposed)
+            {
+                instance = new SuperGroupsForm(tabControl);
+                instance.Show();
+            }
+            else
+            {
+                instance.Activate();
+            }
+        }
+
+        SuperGroupsForm(Control tabControl)
+        {
+            owner = tabControl;
+            Text = "Super groups";
+            ClientSize = new Size(760, 380);
+            StartPosition = FormStartPosition.CenterScreen;
+            grid = new DataGridView();
+            grid.Dock = DockStyle.Fill;
+            grid.RowHeadersVisible = false;
+            grid.AllowUserToAddRows = true;
+            grid.AllowUserToResizeRows = false;
+            grid.Columns.Add("title", "Title");
+            grid.Columns.Add("path", "Folder (applies to everything inside)");
+            grid.Columns.Add("color", "Color");
+            var colorTabs = new DataGridViewCheckBoxColumn();
+            colorTabs.HeaderText = "Color tabs";
+            var groupTabs = new DataGridViewCheckBoxColumn();
+            groupTabs.HeaderText = "Group tabs";
+            grid.Columns.Add(colorTabs);
+            grid.Columns.Add(groupTabs);
+            grid.Columns[0].Width = 150;
+            grid.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            grid.Columns[2].Width = 80;
+            grid.Columns[3].Width = 75;
+            grid.Columns[4].Width = 75;
+            grid.CellValueChanged += onGridChanged;
+            grid.RowsRemoved += onRowsRemoved;
+            grid.DefaultValuesNeeded += onDefaultValues;
+            grid.CellDoubleClick += onCellDoubleClick;
+            grid.CurrentCellDirtyStateChanged += onDirty;
+            base.Controls.Add(grid);
+            var panel = new FlowLayoutPanel();
+            panel.Dock = DockStyle.Bottom;
+            panel.Height = 36;
+            panel.Controls.Add(makeButton("Browse folder...", onBrowseClick));
+            panel.Controls.Add(makeButton("Pick color...", onPickClick));
+            panel.Controls.Add(makeButton("Move up", onUpClick));
+            panel.Controls.Add(makeButton("Move down", onDownClick));
+            panel.Controls.Add(makeButton("Delete group", onDeleteClick));
+            base.Controls.Add(panel);
+            loadRows();
+            base.FormClosed += onFormClosed;
+        }
+
+        static Button makeButton(string text, EventHandler handler)
+        {
+            var button = new Button();
+            button.Text = text;
+            button.AutoSize = true;
+            button.Click += handler;
+            return button;
+        }
+
+        void loadRows()
+        {
+            loading = true;
+            grid.Rows.Clear();
+            foreach (var line in SuperGroups.readLines())
+            {
+                var entry = SuperGroups.parseLine(line);
+                if (entry != null)
+                {
+                    var hex = SuperGroups.toHex(ColorTranslator.FromWin32(entry.color));
+                    var index = grid.Rows.Add(entry.title, entry.folder, hex, entry.colorTabs, entry.groupTabs);
+                    paintColorCell(grid.Rows[index]);
+                }
+            }
+            loading = false;
+        }
+
+        void paintColorCell(DataGridViewRow row)
+        {
+            var style = row.Cells[2].Style;
+            if (SuperGroups.tryParseHex(Convert.ToString(row.Cells[2].Value), out var color))
+            {
+                style.BackColor = color;
+                style.ForeColor = (color.GetBrightness() > 0.5f) ? Color.Black : Color.White;
+            }
+            else
+            {
+                style.BackColor = Color.Empty;
+                style.ForeColor = Color.Empty;
+            }
+        }
+
+        static bool isChecked(DataGridViewCell cell)
+        {
+            return cell.Value is bool && (bool)cell.Value;
+        }
+
+        void apply()
+        {
+            if (loading)
+            {
+                return;
+            }
+            var lines = new List<string>();
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                if (row.IsNewRow)
+                {
+                    continue;
+                }
+                var path = Convert.ToString(row.Cells[1].Value).Trim();
+                if (path.Length > 0 && SuperGroups.tryParseHex(Convert.ToString(row.Cells[2].Value), out var color))
+                {
+                    lines.Add(SuperGroups.makeLine(color, isChecked(row.Cells[3]), isChecked(row.Cells[4]), Convert.ToString(row.Cells[0].Value), path));
+                }
+            }
+            SuperGroups.writeLines(lines.ToArray());
+            if (owner != null && !owner.IsDisposed)
+            {
+                owner.Invalidate();
+            }
+        }
+
+        void onDirty(object sender, EventArgs e)
+        {
+            if (grid.IsCurrentCellDirty)
+            {
+                grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        void onGridChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                if (e.ColumnIndex == 2)
+                {
+                    paintColorCell(grid.Rows[e.RowIndex]);
+                }
+                apply();
+            }
+        }
+
+        void onRowsRemoved(object sender, DataGridViewRowsRemovedEventArgs e)
+        {
+            apply();
+        }
+
+        void onDefaultValues(object sender, DataGridViewRowEventArgs e)
+        {
+            e.Row.Cells[2].Value = defaultColor;
+            e.Row.Cells[3].Value = true;
+            e.Row.Cells[4].Value = true;
+        }
+
+        void onCellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex == 2 && e.RowIndex >= 0)
+            {
+                pickColor();
+            }
+        }
+
+        void onBrowseClick(object sender, EventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog())
+            {
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    var row = setCurrent(1, dialog.SelectedPath);
+                    if (row != null && Convert.ToString(row.Cells[0].Value).Trim().Length == 0)
+                    {
+                        row.Cells[0].Value = SuperGroups.folderName(dialog.SelectedPath);
+                    }
+                }
+            }
+        }
+
+        void onPickClick(object sender, EventArgs e)
+        {
+            pickColor();
+        }
+
+        void onUpClick(object sender, EventArgs e)
+        {
+            move(-1);
+        }
+
+        void onDownClick(object sender, EventArgs e)
+        {
+            move(1);
+        }
+
+        void onDeleteClick(object sender, EventArgs e)
+        {
+            if (grid.CurrentRow != null && !grid.CurrentRow.IsNewRow)
+            {
+                grid.Rows.Remove(grid.CurrentRow);
+            }
+        }
+
+        void onFormClosed(object sender, FormClosedEventArgs e)
+        {
+            instance = null;
+        }
+
+        void move(int step)
+        {
+            var row = grid.CurrentRow;
+            if (row == null || row.IsNewRow)
+            {
+                return;
+            }
+            var target = row.Index + step;
+            if (target < 0 || target >= grid.Rows.Count - 1)
+            {
+                return;
+            }
+            loading = true;
+            try
+            {
+                grid.Rows.Remove(row);
+                grid.Rows.Insert(target, row);
+                grid.CurrentCell = row.Cells[0];
+            }
+            finally
+            {
+                loading = false;
+            }
+            apply();
+        }
+
+        void pickColor()
+        {
+            using (var dialog = new ColorDialog())
+            {
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    setCurrent(2, SuperGroups.toHex(dialog.Color));
+                }
+            }
+        }
+
+        DataGridViewRow setCurrent(int column, string value)
+        {
+            var row = grid.CurrentRow;
+            if (row == null)
+            {
+                return null;
+            }
+            if (row.IsNewRow)
+            {
+                var index = grid.Rows.Add();
+                row = grid.Rows[index];
+                grid.CurrentCell = row.Cells[0];
+            }
+            if (Convert.ToString(row.Cells[2].Value).Length == 0)
+            {
+                row.Cells[2].Value = defaultColor;
+            }
+            row.Cells[column].Value = value;
+            return row;
+        }
+    }
+}
