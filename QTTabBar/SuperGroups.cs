@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
+using QTTabBarLib.Interop;
 
 namespace QTTabBarLib
 {
@@ -469,6 +472,9 @@ namespace QTTabBarLib
             readonly QTTabBarClass tabBar;
             readonly Timer timer = new Timer();
             int seenVersion;
+            bool menuHooked;
+            ToolStripMenuItem menuItem;
+            ToolStripSeparator menuSeparator;
 
             public Grouper(QTTabBarClass tabBar)
             {
@@ -482,10 +488,41 @@ namespace QTTabBarLib
                 timer.Start();
             }
 
+            void hookMenu()
+            {
+                if (menuHooked || tabBar.contextMenuTab == null)
+                {
+                    return;
+                }
+                menuHooked = true;
+                menuItem = new ToolStripMenuItem();
+                menuItem.Text = "Super groups...";
+                menuItem.Click += onMenuClick;
+                menuSeparator = new ToolStripSeparator();
+                tabBar.contextMenuTab.Opening += onMenuOpening;
+            }
+
+            void onMenuOpening(object sender, CancelEventArgs e)
+            {
+                var items = tabBar.contextMenuTab.Items;
+                if (e.Cancel || items.Contains(menuItem))
+                {
+                    return;
+                }
+                items.Insert(0, menuItem);
+                items.Insert(1, menuSeparator);
+            }
+
+            void onMenuClick(object sender, EventArgs e)
+            {
+                SuperGroupsForm.showEditor(tabBar.tabControl);
+            }
+
             void onTick(object sender, EventArgs e)
             {
                 try
                 {
+                    hookMenu();
                     var control = tabBar.tabControl;
                     if (control == null || control.IsDisposed)
                     {
@@ -627,6 +664,13 @@ namespace QTTabBarLib
     sealed class SuperGroupsForm : Form
     {
         const string defaultColor = "#E04040";
+        const int colTitle = 0;
+        const int colFolder = 1;
+        const int colBrowse = 2;
+        const int colColor = 3;
+        const int colColorTabs = 4;
+        const int colGroupTabs = 5;
+        const int colOwnRow = 6;
 
         static SuperGroupsForm instance;
         Control owner;
@@ -650,7 +694,7 @@ namespace QTTabBarLib
         {
             owner = tabControl;
             Text = "Super groups";
-            ClientSize = new Size(820, 380);
+            ClientSize = new Size(850, 380);
             StartPosition = FormStartPosition.CenterScreen;
             grid = new DataGridView();
             grid.Dock = DockStyle.Fill;
@@ -659,6 +703,11 @@ namespace QTTabBarLib
             grid.AllowUserToResizeRows = false;
             grid.Columns.Add("title", "Title");
             grid.Columns.Add("path", "Folder (applies to everything inside)");
+            var browse = new DataGridViewButtonColumn();
+            browse.HeaderText = "";
+            browse.Text = "...";
+            browse.UseColumnTextForButtonValue = true;
+            grid.Columns.Add(browse);
             grid.Columns.Add("color", "Color");
             var colorTabs = new DataGridViewCheckBoxColumn();
             colorTabs.HeaderText = "Color tabs";
@@ -669,22 +718,24 @@ namespace QTTabBarLib
             grid.Columns.Add(colorTabs);
             grid.Columns.Add(groupTabs);
             grid.Columns.Add(ownRow);
-            grid.Columns[0].Width = 150;
-            grid.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            grid.Columns[2].Width = 80;
-            grid.Columns[3].Width = 75;
-            grid.Columns[4].Width = 75;
-            grid.Columns[5].Width = 65;
+            grid.Columns[colTitle].Width = 150;
+            grid.Columns[colFolder].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            grid.Columns[colBrowse].Width = 30;
+            grid.Columns[colColor].Width = 80;
+            grid.Columns[colColorTabs].Width = 75;
+            grid.Columns[colGroupTabs].Width = 75;
+            grid.Columns[colOwnRow].Width = 65;
             grid.CellValueChanged += onGridChanged;
             grid.RowsRemoved += onRowsRemoved;
             grid.DefaultValuesNeeded += onDefaultValues;
             grid.CellDoubleClick += onCellDoubleClick;
+            grid.CellContentClick += onCellContentClick;
             grid.CurrentCellDirtyStateChanged += onDirty;
             base.Controls.Add(grid);
             var panel = new FlowLayoutPanel();
             panel.Dock = DockStyle.Bottom;
             panel.Height = 36;
-            panel.Controls.Add(makeButton("Browse folder...", onBrowseClick));
+            panel.Controls.Add(makeButton("Browse...", onBrowseClick));
             panel.Controls.Add(makeButton("Pick color...", onPickClick));
             panel.Controls.Add(makeButton("Move up", onUpClick));
             panel.Controls.Add(makeButton("Move down", onDownClick));
@@ -713,7 +764,7 @@ namespace QTTabBarLib
                 if (entry != null)
                 {
                     var hex = SuperGroups.toHex(ColorTranslator.FromWin32(entry.color));
-                    var index = grid.Rows.Add(entry.title, entry.folder, hex, entry.colorTabs, entry.groupTabs, entry.ownRow);
+                    var index = grid.Rows.Add(entry.title, entry.folder, null, hex, entry.colorTabs, entry.groupTabs, entry.ownRow);
                     paintColorCell(grid.Rows[index]);
                 }
             }
@@ -722,8 +773,8 @@ namespace QTTabBarLib
 
         void paintColorCell(DataGridViewRow row)
         {
-            var style = row.Cells[2].Style;
-            if (SuperGroups.tryParseHex(Convert.ToString(row.Cells[2].Value), out var color))
+            var style = row.Cells[colColor].Style;
+            if (SuperGroups.tryParseHex(Convert.ToString(row.Cells[colColor].Value), out var color))
             {
                 style.BackColor = color;
                 style.ForeColor = (color.GetBrightness() > 0.5f) ? Color.Black : Color.White;
@@ -753,10 +804,10 @@ namespace QTTabBarLib
                 {
                     continue;
                 }
-                var path = Convert.ToString(row.Cells[1].Value).Trim();
-                if (path.Length > 0 && SuperGroups.tryParseHex(Convert.ToString(row.Cells[2].Value), out var color))
+                var path = Convert.ToString(row.Cells[colFolder].Value).Trim();
+                if (path.Length > 0 && SuperGroups.tryParseHex(Convert.ToString(row.Cells[colColor].Value), out var color))
                 {
-                    lines.Add(SuperGroups.makeLine(color, isChecked(row.Cells[3]), isChecked(row.Cells[4]), isChecked(row.Cells[5]), Convert.ToString(row.Cells[0].Value), path));
+                    lines.Add(SuperGroups.makeLine(color, isChecked(row.Cells[colColorTabs]), isChecked(row.Cells[colGroupTabs]), isChecked(row.Cells[colOwnRow]), Convert.ToString(row.Cells[colTitle].Value), path));
                 }
             }
             SuperGroups.writeLines(lines.ToArray());
@@ -778,7 +829,7 @@ namespace QTTabBarLib
         {
             if (e.RowIndex >= 0)
             {
-                if (e.ColumnIndex == 2)
+                if (e.ColumnIndex == colColor)
                 {
                     paintColorCell(grid.Rows[e.RowIndex]);
                 }
@@ -793,33 +844,32 @@ namespace QTTabBarLib
 
         void onDefaultValues(object sender, DataGridViewRowEventArgs e)
         {
-            e.Row.Cells[2].Value = defaultColor;
-            e.Row.Cells[3].Value = true;
-            e.Row.Cells[4].Value = true;
-            e.Row.Cells[5].Value = false;
+            e.Row.Cells[colColor].Value = defaultColor;
+            e.Row.Cells[colColorTabs].Value = true;
+            e.Row.Cells[colGroupTabs].Value = true;
+            e.Row.Cells[colOwnRow].Value = false;
         }
 
         void onCellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.ColumnIndex == 2 && e.RowIndex >= 0)
+            if (e.ColumnIndex == colColor && e.RowIndex >= 0)
             {
                 pickColor();
             }
         }
 
+        void onCellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex == colBrowse && e.RowIndex >= 0)
+            {
+                grid.CurrentCell = grid.Rows[e.RowIndex].Cells[colFolder];
+                browse();
+            }
+        }
+
         void onBrowseClick(object sender, EventArgs e)
         {
-            using (var dialog = new FolderBrowserDialog())
-            {
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    var row = setCurrent(1, dialog.SelectedPath);
-                    if (row != null && Convert.ToString(row.Cells[0].Value).Trim().Length == 0)
-                    {
-                        row.Cells[0].Value = SuperGroups.folderName(dialog.SelectedPath);
-                    }
-                }
-            }
+            browse();
         }
 
         void onPickClick(object sender, EventArgs e)
@@ -850,6 +900,84 @@ namespace QTTabBarLib
             instance = null;
         }
 
+        void browse()
+        {
+            var row = grid.CurrentRow;
+            var start = row == null || row.IsNewRow ? string.Empty : Convert.ToString(row.Cells[colFolder].Value);
+            var chosen = chooseFolder(start);
+            if (chosen == null)
+            {
+                return;
+            }
+            var done = setCurrent(colFolder, chosen);
+            if (done != null && Convert.ToString(done.Cells[colTitle].Value).Trim().Length == 0)
+            {
+                done.Cells[colTitle].Value = SuperGroups.folderName(chosen);
+            }
+        }
+
+        string chooseFolder(string start)
+        {
+            var folder = Environment.ExpandEnvironmentVariables(start.Trim());
+            string result = null;
+            try
+            {
+                using (var dialog = new FileOpenDialogEx(false))
+                {
+                    if (folder.Length > 0 && Directory.Exists(folder))
+                    {
+                        using (var item = new ShellItem(folder, base.Handle, ResolveOption.Silent, 200))
+                        {
+                            dialog.SetDefaultFolder(item);
+                        }
+                    }
+                    if (dialog.ShowDialog(base.Handle) == DialogResult.OK)
+                    {
+                        var array = dialog.ShellItemArray;
+                        try
+                        {
+                            var list = array.ExtractToPidl();
+                            if (list.Count == 1 && list[0] != IntPtr.Zero)
+                            {
+                                using (var item = new ShellItem(list[0], false))
+                                {
+                                    if (item.HasPath)
+                                    {
+                                        result = item.Path;
+                                    }
+                                }
+                            }
+                            list.FreePidls();
+                        }
+                        finally
+                        {
+                            if (array != null)
+                            {
+                                Marshal.ReleaseComObject(array);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                DebugUtil.AppendToCriticalExceptionLog(ex, null);
+                using (var fallback = new FolderBrowserDialog())
+                {
+                    if (folder.Length > 0 && Directory.Exists(folder))
+                    {
+                        fallback.SelectedPath = folder;
+                    }
+                    result = fallback.ShowDialog(this) == DialogResult.OK ? fallback.SelectedPath : null;
+                }
+            }
+            if (result != null && File.Exists(result))
+            {
+                result = Path.GetDirectoryName(result);
+            }
+            return result;
+        }
+
         void move(int step)
         {
             var row = grid.CurrentRow;
@@ -867,7 +995,7 @@ namespace QTTabBarLib
             {
                 grid.Rows.Remove(row);
                 grid.Rows.Insert(target, row);
-                grid.CurrentCell = row.Cells[0];
+                grid.CurrentCell = row.Cells[colTitle];
             }
             finally
             {
@@ -882,7 +1010,7 @@ namespace QTTabBarLib
             {
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                 {
-                    setCurrent(2, SuperGroups.toHex(dialog.Color));
+                    setCurrent(colColor, SuperGroups.toHex(dialog.Color));
                 }
             }
         }
@@ -898,11 +1026,11 @@ namespace QTTabBarLib
             {
                 var index = grid.Rows.Add();
                 row = grid.Rows[index];
-                grid.CurrentCell = row.Cells[0];
+                grid.CurrentCell = row.Cells[colTitle];
             }
-            if (Convert.ToString(row.Cells[2].Value).Length == 0)
+            if (Convert.ToString(row.Cells[colColor].Value).Length == 0)
             {
-                row.Cells[2].Value = defaultColor;
+                row.Cells[colColor].Value = defaultColor;
             }
             row.Cells[column].Value = value;
             return row;

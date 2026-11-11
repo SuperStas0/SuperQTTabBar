@@ -95,7 +95,6 @@ class Patcher
             }
         }
 
-        patchOnMouseDown();
         patchDrawTab();
         patchLayout();
         patchPrologue("QTTabBarLib.QTTabBarClass", "ProcessStartups", "WindowMerger::begin", false);
@@ -635,36 +634,6 @@ class Patcher
             n.Operand = mapOperand(sm.Body.Instructions[k].Operand, imap, v => sameLocal(dm.Body, v, extra, extraIndex), sm.Body, dm.Body, dm);
         }
         return made;
-    }
-
-    void patchOnMouseDown()
-    {
-        var sm = findMethod(src, "QTTabBarLib.QTabControl", "OnMouseDown");
-        var dm = findMethod(dst, "QTTabBarLib.QTabControl", "OnMouseDown");
-        var si = sm.Body.Instructions;
-        var end = -1;
-        for (var k = 0; k < si.Count; k++)
-        {
-            if (si[k].OpCode.Code == Code.Ret)
-            {
-                end = k;
-                break;
-            }
-        }
-        if (end < 0 || si[end - 1].ToString().IndexOf("SuperGroupsForm::showEditor") < 0)
-        {
-            throw new Exception("unexpected OnMouseDown patch shape");
-        }
-        var first = dm.Body.Instructions[0];
-        var outside = new Dictionary<Instruction, Instruction>();
-        outside[si[end + 1]] = first;
-        var made = transplant(sm, 0, end, dm, outside, null, -1);
-        var il = dm.Body.GetILProcessor();
-        foreach (var n in made)
-        {
-            il.InsertBefore(first, n);
-        }
-        expandBranches(dm.Body);
     }
 
     void patchPrologue(string type, string name, string marker, bool early)

@@ -382,11 +382,6 @@ namespace QTTabBarLib
 
 		protected override void OnMouseDown(MouseEventArgs e)
 		{
-			if (e.Button == MouseButtons.Left && Control.ModifierKeys == (Keys.Shift | Keys.Control) && this.GetTabMouseOn() == null && (!this.PlusButton || !this.HitTestOnPlustButton(e.Location)))
-			{
-				SuperGroupsForm.showEditor(this);
-				return;
-			}
 			int num;
 			QTabItem tabMouseOn = this.GetTabMouseOn(out num);
 			bool fSelected = num == this.indexSelected;
