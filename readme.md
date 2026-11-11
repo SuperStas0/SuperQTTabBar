@@ -13,7 +13,7 @@ The replaced file is kept as `QTTabBar.dll.oldHHmmss`. To install another dll, r
 # Usage
 | Input | Action |
 | --- | --- |
-| `Right click` on a tab, `Super groups...` (top item) | Open the super groups editor |
+| `Right click` on empty tab bar space, `Super groups...` (top item) | Open the super groups editor |
 
 # Super groups
 A super group is a folder with a title and a color. Every tab inside that folder or below it belongs to the group. Groups are edited in a window that saves on every change; the rows are the group order.

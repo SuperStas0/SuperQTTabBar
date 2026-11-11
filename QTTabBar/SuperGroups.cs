@@ -474,7 +474,7 @@ namespace QTTabBarLib
             int seenVersion;
             bool menuHooked;
             ToolStripMenuItem menuItem;
-            ToolStripSeparator menuSeparator;
+            ToolStripSeparatorEx menuSeparator;
 
             public Grouper(QTTabBarClass tabBar)
             {
@@ -490,7 +490,7 @@ namespace QTTabBarLib
 
             void hookMenu()
             {
-                if (menuHooked || tabBar.contextMenuTab == null)
+                if (menuHooked || tabBar.contextMenuBar == null)
                 {
                     return;
                 }
@@ -498,13 +498,13 @@ namespace QTTabBarLib
                 menuItem = new ToolStripMenuItem();
                 menuItem.Text = "Super groups...";
                 menuItem.Click += onMenuClick;
-                menuSeparator = new ToolStripSeparator();
-                tabBar.contextMenuTab.Opening += onMenuOpening;
+                menuSeparator = new ToolStripSeparatorEx();
+                tabBar.contextMenuBar.Opening += onMenuOpening;
             }
 
             void onMenuOpening(object sender, CancelEventArgs e)
             {
-                var items = tabBar.contextMenuTab.Items;
+                var items = tabBar.contextMenuBar.Items;
                 if (e.Cancel || items.Contains(menuItem))
                 {
                     return;
