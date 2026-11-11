@@ -37,17 +37,12 @@ An Explorer window opened by another app that bypasses window capture (for examp
 4. The other window's tabs are saved, so they are restored on the next start.
 5. The new window is closed without saving.
 
-The saved tabs are not loaded into the new window.
-
 - Needs `Capture windows` enabled (Options > Window > Capturing).
 - Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
 - A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
 - The new window stays visible until its first navigation completes, then it is hidden.
 - If the merge fails, the new window is shown again and keeps working as a normal window.
 - A maximized target window stays maximized.
-
-## Log
-Every window start and merge decision is written to `%AppData%\QTTabBar\WindowMerge.log`: timings since the window started, the reason for each skipped merge, window handles, the opening process and the state of the navigation pane. The file contains folder paths. At 256 KB it is moved to `WindowMerge.log.old`.
 
 # Patching
 `QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
@@ -56,7 +51,7 @@ Every window start and merge decision is written to `%AppData%\QTTabBar\WindowMe
 - the color hook in `QTabControl.DrawTab` and the editor hook in `QTabControl.OnMouseDown`, inserted into the original code;
 - the merge hooks at the start of `QTTabBarClass.ProcessStartups` and `QTTabBarClass.AddStartUpTabs`.
 
-Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
+Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
 
 # Building
 Requirements:

@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows.Forms;
 using QTTabBarLib.Interop;
 
@@ -14,27 +11,19 @@ namespace QTTabBarLib
         const int firstPoll = 10;
         const int pollInterval = 10;
         const int selectionTimeout = 700;
-        const int maxLogSize = 262144;
         const string selectionValue = "StartUpSelection";
 
         static readonly ConditionalWeakTable<ExplorerManager, object> ownWindows = new ConditionalWeakTable<ExplorerManager, object>();
         static readonly ConditionalWeakTable<ExplorerManager, object> merging = new ConditionalWeakTable<ExplorerManager, object>();
-        static readonly ConditionalWeakTable<ExplorerManager, Timeline> timelines = new ConditionalWeakTable<ExplorerManager, Timeline>();
-        static readonly Timeline orphan = new Timeline();
-        static readonly object logLock = new object();
-        static int windowCount;
 
         public static void begin(QTTabBarClass tabBar)
         {
             try
             {
-                var manager = tabBar.explorerManager;
-                var dirty = ExplorerOpener.IsDirty;
-                if (dirty)
+                if (ExplorerOpener.IsDirty)
                 {
-                    ownWindows.GetOrCreateValue(manager);
+                    ownWindows.GetOrCreateValue(tabBar.explorerManager);
                 }
-                log(manager, "begin " + describe(manager) + " dirty=" + dirty + " tabs=" + tabBar.tabControl.TabCount + " capture=" + Config.Bool(Scts.CaptureWindow) + " restoring=" + InstanceManager.NowRestoringWindow + " shellProcess=" + QEnvironment.IsShellProcess + " pid=" + PInvoke.GetCurrentProcessId() + " pane=" + pane(manager) + " foreground=" + foreground());
             }
             catch (Exception ex)
             {
@@ -47,49 +36,22 @@ namespace QTTabBarLib
             try
             {
                 var manager = tabBar.explorerManager;
-                if (manager == null)
+                if (manager == null || tabBar.tabControl.TabCount != 1)
                 {
-                    return reject(null, "no explorer manager");
+                    return false;
                 }
-                var count = tabBar.tabControl.TabCount;
-                log(manager, "tryMerge " + describe(manager) + " tabs=" + count + " path=" + firstPath(tabBar) + " pane=" + pane(manager) + " instances=" + instances(manager));
-                if (count != 1)
+                if (!Config.Bool(Scts.CaptureWindow) || InstanceManager.NowRestoringWindow || ExplorerManager.CurrentExplorerIsRooted || Control.ModifierKeys == Keys.Control)
                 {
-                    return reject(manager, "tab count " + count);
+                    return false;
                 }
-                if (!Config.Bool(Scts.CaptureWindow))
+                if (ownWindows.TryGetValue(manager, out var own) || merging.TryGetValue(manager, out var active))
                 {
-                    return reject(manager, "window capture is off");
-                }
-                if (InstanceManager.NowRestoringWindow)
-                {
-                    return reject(manager, "restoring window");
-                }
-                if (ExplorerManager.CurrentExplorerIsRooted)
-                {
-                    return reject(manager, "rooted explorer");
-                }
-                if (Control.ModifierKeys == Keys.Control)
-                {
-                    return reject(manager, "ctrl held");
-                }
-                if (ownWindows.TryGetValue(manager, out var own))
-                {
-                    return reject(manager, "window opened by QTTabBar (pending data at start)");
-                }
-                if (merging.TryGetValue(manager, out var active))
-                {
-                    return reject(manager, "merge already started");
+                    return false;
                 }
                 var idl = tabBar.tabControl.Tabs[0].CurrentIDL;
-                if (ShellMethods.IsIDLNullOrEmpty(idl))
+                if (ShellMethods.IsIDLNullOrEmpty(idl) || !isCapturable(idl))
                 {
-                    return reject(manager, "first tab has no item id list");
-                }
-                var blocked = capturableProblem(idl);
-                if (blocked != null)
-                {
-                    return reject(manager, blocked);
+                    return false;
                 }
                 var target = findTarget(manager, out var candidates);
                 var remote = IntPtr.Zero;
@@ -98,7 +60,7 @@ namespace QTTabBarLib
                     remote = findRemote();
                     if (remote == IntPtr.Zero)
                     {
-                        return reject(manager, "no target window, candidates " + candidates + ", none in other processes");
+                        return false;
                     }
                 }
                 merging.GetOrCreateValue(manager);
@@ -108,34 +70,19 @@ namespace QTTabBarLib
             catch (Exception ex)
             {
                 DebugUtil.AppendToCriticalExceptionLog(ex, null);
-                log(tabBar.explorerManager, "no merge: error " + ex.GetType().Name + ": " + ex.Message);
             }
             return false;
         }
 
-        static bool reject(ExplorerManager manager, string reason)
-        {
-            log(manager, "no merge: " + reason);
-            return false;
-        }
-
-        static string capturableProblem(byte[] idl)
+        static bool isCapturable(byte[] idl)
         {
             using (var item = new ShellItem(idl, false))
             {
-                if (!item.Available)
+                if (!item.Available || WindowCaptureManager.IsExcluded(item))
                 {
-                    return "first tab folder not available";
+                    return false;
                 }
-                if (WindowCaptureManager.IsExcluded(item))
-                {
-                    return "folder is excluded from capture: " + item.Path;
-                }
-                if (item.HasPath && PathString.IsDefaultPath(item.Path) && Config.Bool(Scts.NoCaptureWinKeyAndE))
-                {
-                    return "default path and no capture for Win+E";
-                }
-                return null;
+                return !(item.HasPath && PathString.IsDefaultPath(item.Path) && Config.Bool(Scts.NoCaptureWinKeyAndE));
             }
         }
 
@@ -202,168 +149,6 @@ namespace QTTabBarLib
             }
         }
 
-        static string logPath
-        {
-            get
-            {
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "QTTabBar", "WindowMerge.log");
-            }
-        }
-
-        static void log(ExplorerManager origin, string text)
-        {
-            try
-            {
-                var timeline = orphan;
-                if (origin != null)
-                {
-                    if (!timelines.TryGetValue(origin, out timeline))
-                    {
-                        timeline = timelines.GetOrCreateValue(origin);
-                        timeline.start = Stopwatch.GetTimestamp();
-                        timeline.id = System.Threading.Interlocked.Increment(ref windowCount);
-                    }
-                }
-                var elapsed = (Stopwatch.GetTimestamp() - timeline.start) * 1000 / Stopwatch.Frequency;
-                var line = DateTime.Now.ToString("HH:mm:ss.fff") + " w" + timeline.id + " t" + System.Threading.Thread.CurrentThread.ManagedThreadId + " +" + elapsed + "ms " + text + Environment.NewLine;
-                lock (logLock)
-                {
-                    var path = logPath;
-                    Directory.CreateDirectory(Path.GetDirectoryName(path));
-                    var info = new FileInfo(path);
-                    if (info.Exists && info.Length > maxLogSize)
-                    {
-                        var old = path + ".old";
-                        File.Delete(old);
-                        File.Move(path, old);
-                    }
-                    File.AppendAllText(path, line, new UTF8Encoding(false));
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        static string hex(IntPtr value)
-        {
-            return "0x" + ((long)value).ToString("X");
-        }
-
-        static string describe(ExplorerManager manager)
-        {
-            try
-            {
-                var hwnd = manager.ExplorerHandle;
-                return "hwnd=" + hex(hwnd) + " window=" + PInvoke.IsWindow(hwnd) + " visible=" + PInvoke.IsWindowVisible(hwnd) + " zoomed=" + PInvoke.IsZoomed(hwnd) + " firstNav=" + manager.FirstNavigationComplete + " bar=" + manager.Toolbars.IsTabBarAvailable;
-            }
-            catch
-            {
-                return "hwnd=?";
-            }
-        }
-
-        static string pane(ExplorerManager manager)
-        {
-            try
-            {
-                var tree = WindowUtil.GetTreeView(manager.ShellBrowser);
-                if (tree == IntPtr.Zero)
-                {
-                    return "none";
-                }
-                return hex(tree) + (PInvoke.IsWindowVisible(tree) ? " visible " : " hidden ") + PInvoke.GetWindowRect(tree).Width + "px";
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        static string foreground()
-        {
-            try
-            {
-                var hwnd = PInvoke.GetForegroundWindow();
-                int pid;
-                PInvoke.GetWindowThreadProcessId(hwnd, out pid);
-                var name = "?";
-                try
-                {
-                    using (var process = Process.GetProcessById(pid))
-                    {
-                        name = process.ProcessName;
-                    }
-                }
-                catch
-                {
-                }
-                return hex(hwnd) + " class=" + PInvoke.GetClassName(hwnd) + " process=" + name + "(" + pid + ")";
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        static string firstPath(QTTabBarClass tabBar)
-        {
-            try
-            {
-                return tabBar.tabControl.TabCount > 0 ? tabBar.tabControl.Tabs[0].CurrentPath : "-";
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        static string instances(ExplorerManager self)
-        {
-            try
-            {
-                var text = new StringBuilder();
-                foreach (var manager in InstanceManager.ExplorerManagerInstances)
-                {
-                    if (text.Length > 0)
-                    {
-                        text.Append("; ");
-                    }
-                    if (manager == self)
-                    {
-                        text.Append("self ");
-                    }
-                    text.Append(describe(manager));
-                }
-                return text.Length == 0 ? "none" : text.ToString();
-            }
-            catch
-            {
-                return "?";
-            }
-        }
-
-        static void probe(ExplorerManager origin, ExplorerManager target, string label)
-        {
-            try
-            {
-                var bar = target.Toolbars.TabBar;
-                if (bar != null)
-                {
-                    bar.BeginInvoke(new MethodInvoker(new Probe(origin, target, label).run));
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        sealed class Timeline
-        {
-            public long start;
-            public int id;
-        }
-
         sealed class TargetFinder
         {
             public List<ExplorerManager> candidates = new List<ExplorerManager>();
@@ -383,25 +168,6 @@ namespace QTTabBarLib
             }
         }
 
-        sealed class Probe
-        {
-            readonly ExplorerManager origin;
-            readonly ExplorerManager target;
-            readonly string label;
-
-            public Probe(ExplorerManager origin, ExplorerManager target, string label)
-            {
-                this.origin = origin;
-                this.target = target;
-                this.label = label;
-            }
-
-            public void run()
-            {
-                log(origin, label + " " + describe(target) + " pane=" + pane(target));
-            }
-        }
-
         sealed class Job
         {
             readonly ExplorerManager manager;
@@ -412,7 +178,6 @@ namespace QTTabBarLib
             int started;
             IntPtr targetWindow;
             bool wasZoomed;
-            bool reshown;
             bool sent;
 
             public Job(ExplorerManager manager, ExplorerManager first, IntPtr remote, byte[] idl)
@@ -428,14 +193,11 @@ namespace QTTabBarLib
                 try
                 {
                     started = Environment.TickCount;
-                    var description = "";
                     if (first != null)
                     {
                         targetWindow = first.ExplorerHandle;
                         wasZoomed = PInvoke.IsZoomed(targetWindow);
-                        probe(manager, first, "job: target before");
                         WindowUtil.BringExplorerToFront(targetWindow);
-                        description = describe(first);
                     }
                     else
                     {
@@ -443,10 +205,8 @@ namespace QTTabBarLib
                         wasZoomed = PInvoke.IsZoomed(targetWindow);
                         PInvoke.AllowSetForegroundWindow(remote);
                         WindowUtil.BringExplorerToFront(targetWindow);
-                        description = "other process, manager " + hex(remote) + " explorer " + hex(targetWindow) + " zoomed=" + wasZoomed;
                     }
                     PInvoke.ShowWindow(manager.ExplorerHandle, SHOWWINDOW.HIDE);
-                    log(manager, "job: started, new window hidden, target " + description);
                     timer.Interval = firstPoll;
                     timer.Tick += onTick;
                     timer.Start();
@@ -455,7 +215,7 @@ namespace QTTabBarLib
                 {
                     timer.Dispose();
                     DebugUtil.AppendToCriticalExceptionLog(ex, null);
-                    restore("start failed: " + ex.GetType().Name + ": " + ex.Message);
+                    restore();
                 }
             }
 
@@ -467,16 +227,10 @@ namespace QTTabBarLib
                     if (!PInvoke.IsWindow(manager.ExplorerHandle))
                     {
                         timer.Dispose();
-                        log(manager, "job: new window is gone");
                         return;
                     }
                     if (PInvoke.IsWindowVisible(manager.ExplorerHandle))
                     {
-                        if (!reshown)
-                        {
-                            reshown = true;
-                            log(manager, "job: new window was shown again, hiding it");
-                        }
                         PInvoke.ShowWindow(manager.ExplorerHandle, SHOWWINDOW.HIDE);
                     }
                     var selection = readSelection();
@@ -484,7 +238,6 @@ namespace QTTabBarLib
                     if (selection != null || waited >= selectionTimeout)
                     {
                         timer.Dispose();
-                        log(manager, "job: selection " + (selection != null ? "found" : "not found") + " after " + waited + "ms");
                         finish(selection);
                         return;
                     }
@@ -497,12 +250,11 @@ namespace QTTabBarLib
                     DebugUtil.AppendToCriticalExceptionLog(ex, null);
                     if (sent)
                     {
-                        log(manager, "job: error after send " + ex.GetType().Name + ": " + ex.Message);
                         close();
                     }
                     else
                     {
-                        restore("error " + ex.GetType().Name + ": " + ex.Message);
+                        restore();
                     }
                 }
             }
@@ -533,14 +285,14 @@ namespace QTTabBarLib
                     target = findTarget(manager, out count);
                     if (target == null)
                     {
-                        restore("target window is gone");
+                        restore();
                         return;
                     }
                     handle = target.Handle;
                 }
                 else if (!WindowUtil.IsExplorerManagerAvailable(handle))
                 {
-                    restore("target window in the other process is gone");
+                    restore();
                     return;
                 }
                 string path = null;
@@ -563,13 +315,11 @@ namespace QTTabBarLib
                 var idls = new List<ItemIDList>();
                 idls.Add((ItemIDList)idl);
                 PInvoke.AllowSetForegroundWindow(handle);
-                var sendStart = Environment.TickCount;
                 var result = InterProcessCommunication.SendSerializedData<byte[]>(handle, IntPtr.Zero, 16, idls.ToByteArray(), (int)options, (int)TargetView.None, 0);
-                log(manager, "job: ipc " + (result != IntPtr.Zero ? "accepted" : "refused") + " in " + (Environment.TickCount - sendStart) + "ms, selection " + (path ?? "none"));
                 if (result == IntPtr.Zero)
                 {
                     clearSelection();
-                    restore("target refused the tab");
+                    restore();
                     return;
                 }
                 sent = true;
@@ -577,13 +327,12 @@ namespace QTTabBarLib
                 {
                     WindowUtil.BringExplorerToFront(target.ExplorerHandle);
                     keepMaximized();
-                    probe(manager, target, "job: target after");
                     if (Config.Bool(Scts.RestoreAlways) || count == 1)
                     {
                         var bar = target.Toolbars.TabBar;
                         if (bar != null)
                         {
-                            bar.BeginInvoke(new MethodInvoker(new Saver(manager, bar).run));
+                            bar.BeginInvoke(new MethodInvoker(new Saver(bar).run));
                         }
                     }
                 }
@@ -591,7 +340,6 @@ namespace QTTabBarLib
                 {
                     WindowUtil.BringExplorerToFront(targetWindow);
                     keepMaximized();
-                    log(manager, "job: target is in another process, its tabs are saved when it closes");
                 }
                 close();
             }
@@ -601,7 +349,6 @@ namespace QTTabBarLib
                 if (wasZoomed && PInvoke.IsWindow(targetWindow) && !PInvoke.IsZoomed(targetWindow))
                 {
                     PInvoke.ShowWindow(targetWindow, SHOWWINDOW.SHOWMAXIMIZED);
-                    log(manager, "job: target was maximized and is maximized again");
                 }
             }
 
@@ -609,9 +356,7 @@ namespace QTTabBarLib
             {
                 try
                 {
-                    var closeStart = Environment.TickCount;
                     WindowUtil.CloseExplorer(manager.ExplorerHandle, WMCLOSEARG.CloseWindowWithoutSaving);
-                    log(manager, "job: new window closed in " + (Environment.TickCount - closeStart) + "ms, total " + (Environment.TickCount - started) + "ms");
                 }
                 catch (Exception ex)
                 {
@@ -619,11 +364,10 @@ namespace QTTabBarLib
                 }
             }
 
-            void restore(string reason)
+            void restore()
             {
                 try
                 {
-                    log(manager, "job: new window restored, " + reason);
                     if (PInvoke.IsWindow(manager.ExplorerHandle))
                     {
                         WindowUtil.BringExplorerToFront(manager.ExplorerHandle);
@@ -638,12 +382,10 @@ namespace QTTabBarLib
 
         sealed class Saver
         {
-            readonly ExplorerManager origin;
             readonly QTTabBarClass tabBar;
 
-            public Saver(ExplorerManager origin, QTTabBarClass tabBar)
+            public Saver(QTTabBarClass tabBar)
             {
-                this.origin = origin;
                 this.tabBar = tabBar;
             }
 
@@ -669,7 +411,6 @@ namespace QTTabBarLib
                         }
                     }
                     RestorationData.Save(logs, locks, groups, TargetView.Default);
-                    WindowMerger.log(origin, "saver: saved " + logs.Count + " tabs");
                 }
                 catch (Exception ex)
                 {
