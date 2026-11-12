@@ -1,14 +1,27 @@
 # QTTabBar
 
-QTTabBar 2048 beta 2 with path-based tab groups and colors, a live group editor and merging of externally opened Explorer windows.
+Modified build of [QTTabBar 2048](https://github.com/indiff/qttabbar) beta 2: super groups, merging of externally opened Explorer windows, a maximize guard and a navigation pane switch.
+
+This is not the original project. QTTabBar was written by Quizo and the 2048 build is maintained by indiff, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
+
+- Super groups: folder based tab groups with titles, colors, ordering and optional own rows, with an editor window.
+- Window merging: Explorer windows opened by other programs become tabs of an existing window.
+- Maximize guard: a maximized window stays maximized when Explorer reuses it.
+- `sidebar.bat`: turns off the forced navigation pane for the `explore` verb.
+
+QTTabBar is GPL-3.0 and this repository contains its code. If the QTTabBar authors or rights holders want the repository removed, contact the repository owner through the GitHub profile and it will be taken down.
 
 # Installation
-Requires QTTabBar 2048 beta 2 installed.
+Requirements:
+- Windows 10 with the .NET Framework 4.8 (the only setup tested)
+- QTTabBar 2048 beta 2 installed
 
 1. Download `QTTabBar.zip` from releases and extract it.
 2. Run `install.bat`. It asks for administrator rights, restarts Explorer, replaces `QTTabBar.dll` in the GAC, regenerates the native image and prints the hashes of both files.
+3. In QTTabBar, enable tabs and set Options > Tabs > `Multi-rows` to `Multi-rows`. Do not use `Multi-rows, active tab in the bottom row`: the own rows of super groups and the new tab button fit only work with `Multi-rows`.
+4. For window merging, enable `Capture windows` in Options > Window > Capturing.
 
-The replaced file is kept as `QTTabBar.dll.oldHHmmss`. To install another dll, run `install.ps1 -Dll <path>`.
+The replaced file is kept as `QTTabBar.dll.oldHHmmss`. To go back to it or to install another dll, run `install.ps1 -Dll <path>`.
 
 # Usage
 | Input | Action |
@@ -39,9 +52,9 @@ Groups are stored in `%AppData%\QTTabBar\SuperGroups.txt`, one `color|color tabs
 - Groups with the same title are one group.
 - Grouped tabs are ordered by group, then by their current position. The order is applied within 250 ms of a change and not while a mouse button is held.
 - A tab that navigates into or out of a group moves with it.
-- `Own row` needs `multiple row` in Options > Tabs. A row break is made before and after the group, so a group wider than the window wraps onto more rows. Groups without `Own row` share the rows of the other tabs.
+- `Own row` needs `Multi-rows` in Options > Tabs. A row break is made before and after the group, so a group wider than the window wraps onto more rows. Groups without `Own row` share the rows of the other tabs.
 - With `Own row` the title is drawn in a label at the left of the row and the tabs start after it. All labels have the same width, that of the longest title (at least 48 and at most 200 pixels at 100% scaling), and the text height follows the tab height. Titles are centered and drawn in white with a black outline.
-- In `multiple row` mode the last tab moves to a new row when the new tab button would not fit after it.
+- In `Multi-rows` mode the last tab moves to a new row when the new tab button would not fit after it.
 - Changes apply within a second, no restart.
 - `TabColorRules.txt` from older versions is read as groups with `Color tabs` on and the other two off until the first save. The old file is not changed.
 
@@ -54,7 +67,7 @@ An Explorer window opened by another app that bypasses window capture (for examp
 4. The other window's tabs are saved, so they are restored on the next start.
 5. The new window is closed without saving.
 
-- Needs `Capture windows` enabled (Options > Window > Capturing).
+- Needs `Capture windows` enabled (Options > Window > Capturing), see Installation.
 - Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
 - A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
 - The new window stays visible until its first navigation completes, then it is hidden.
@@ -64,17 +77,17 @@ An Explorer window opened by another app that bypasses window capture (for examp
 A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal while it is not the active window, or at the moment it becomes the active window. Un-maximizing the active window by hand is not affected.
 
 # Navigation pane
-Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off. `sidebar.bat` removes or restores the registry value behind it, `HKCR\Folder\shell\explore\LaunchExplorerFlags`. It changes all programs that use the verb and needs an administrator command prompt.
+Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off in Explorer. The cause is the registry value `HKCR\Folder\shell\explore\LaunchExplorerFlags` (`0x18`). `sidebar.bat` is included in `QTTabBar.zip` and removes or restores that value. It changes the behavior of every program that uses the verb, applies to folders opened afterwards, and needs an administrator command prompt.
 
-| Flag | Action |
+| Command | Action |
 | --- | --- |
-| none | Show whether the pane is forced |
-| `-d` | Disable: delete the value |
-| `-e` | Enable: set the value to `0x18` again |
-| `-h` | Show help |
+| `sidebar.bat` | Show whether the pane is forced |
+| `sidebar.bat -d` | Disable: delete the value, the pane follows the Explorer setting |
+| `sidebar.bat -e` | Enable: set the value to `0x18` again |
+| `sidebar.bat -h` | Show help |
 
 # Patching
-`QTTabBar\` is the decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
+`original\QTTabBar.dll` is the unmodified QTTabBar 2048 beta 2 dll. `QTTabBar\` is its decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
 - the `SuperGroups`, `SuperGroupsForm` and `WindowMerger` types, copied from the compiled source;
 - the group drawing hook in `QTabControl.DrawTab`, the row break, row offset and new tab button hooks in `QTabControl.LayoutTabItems`, inserted into the original code;
