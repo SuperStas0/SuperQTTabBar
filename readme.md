@@ -13,16 +13,16 @@ The replaced file is kept as `QTTabBar.dll.oldHHmmss`. To install another dll, r
 # Usage
 | Input | Action |
 | --- | --- |
-| `Right click` on empty tab bar space, `Super groups...` (top item) | Open the super groups editor |
+| `Right click` on empty tab bar space, `Super groups` (top item) | Open the super groups editor |
 
 # Super groups
-A super group is a folder with a title and a color. Every tab inside that folder or below it belongs to the group. Groups are edited in a window that saves on every change; the rows are the group order.
+A super group is a folder with a title and a color. Every tab inside that folder or below it belongs to the group. Groups are edited in a window that saves on every change. The list at the left is the group order: drag a group, use the arrow buttons or `Alt+Up` / `Alt+Down` to move it. `Delete` removes the selected group, `Undo` at the bottom right restores it. Folders dropped onto the window are added as groups.
 
-| Column | Meaning |
+| Setting | Meaning |
 | --- | --- |
 | Title | Name shown on the first tab of the group, or at the left of the row with `Own row` |
-| Folder | Folder the group applies to, environment variables are expanded. Type or paste a path, or use `...` or `Browse...` to select a folder or a file (a file selects its folder) |
-| Color | `#RRGGBB`, double-click to pick |
+| Folder | Folder the group applies to, environment variables are expanded. Type or paste a path, or use `Browse...` to select a folder or a file (a file selects its folder) |
+| Color | Palette, `#RRGGBB` field or the `+` button for the color dialog |
 | Color tabs | Draw the tabs of the group in the group color |
 | Group tabs | Keep the tabs of the group at the left of the tab bar |
 | Own row | Put the tabs of the group on a row of their own, needs `Group tabs` |
