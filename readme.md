@@ -1,8 +1,10 @@
+<p align="center"><img src="showcase.png" alt="Super groups editor"/></p>
+
 # QTTabBar
 
-Modified build of [QTTabBar 2048](https://github.com/indiff/qttabbar) beta 2: super groups, merging of externally opened Explorer windows, a maximize guard and a navigation pane switch.
+Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard and a navigation pane switch.
 
-This is not the original project. QTTabBar was written by Quizo and the 2048 build is maintained by indiff, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
+This is not the original project. QTTabBar was written by Quizo and is continued by its maintainers, including the authors of the 2048 build, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
 
 - Super groups: folder based tab groups with titles, colors, ordering and optional own rows, with an editor window.
 - Window merging: Explorer windows opened by other programs become tabs of an existing window.

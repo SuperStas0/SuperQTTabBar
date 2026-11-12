@@ -2,3 +2,4 @@
 *.pub binary
 *.dll binary
 *.resources binary
+*.png binary
