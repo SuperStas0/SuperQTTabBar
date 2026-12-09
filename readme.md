@@ -2,13 +2,14 @@
 
 # QTTabBar
 
-Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
+Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard, maximized file dialogs, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
 
 This is not the original project. QTTabBar was written by Quizo and is continued by its maintainers, including the authors of the 2048 build, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
 
 - Super groups: folder based tab groups with titles, colors, ordering and optional own rows, with an editor window.
 - Window merging: Explorer windows opened by other programs become tabs of an existing window.
 - Maximize guard: a maximized window stays maximized when Explorer reuses it.
+- File dialogs: open, save and folder dialogs of other programs open maximized.
 - `sidebar.bat`: turns off the forced navigation pane for the `explore` verb.
 - URI launches: `explorer.exe` started with a URI that is not a folder runs normally instead of opening Libraries in a tab.
 
@@ -16,7 +17,7 @@ QTTabBar is GPL-3.0 and this repository contains its code. If the QTTabBar autho
 
 # Installation
 Requirements:
-- Windows 10 with the .NET Framework 4.8 (the only setup tested)
+- Windows 10 with the .NET Framework 4.8 (tested), or Windows 11 (untested, see [Windows 11](#windows-11))
 - QTTabBar 2048 beta 2 installed
 
 1. Download `QTTabBar.zip` from releases and extract it.
@@ -88,6 +89,13 @@ With `Capture windows` enabled, the original QTTabBar catches every `explorer.ex
 | `shell:Downloads`, `shell:::{CLSID}` of a folder | Opened as a tab, as before |
 | Paths, `/select,`, `/root,`, no argument | Opened as a tab, as before |
 
+# File dialogs
+Open, save and folder dialogs of other programs open maximized on their monitor and get a maximize button, so they can be restored to their own size.
+
+- Covers the standard Windows dialogs: open, save and folder pickers of the current style, and the older folder tree dialog.
+- Dialogs of programs that draw their own (for example some editors and installers) and dialogs of programs running as administrator are not changed.
+- Works after the first Explorer window with QTTabBar has opened since Explorer started.
+
 # Navigation pane
 Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off in Explorer. The cause is the registry value `HKCR\Folder\shell\explore\LaunchExplorerFlags` (`0x18`). `sidebar.bat` is included in `QTTabBar.zip` and removes or restores that value. It changes the behavior of every program that uses the verb, applies to folders opened afterwards, and needs an administrator command prompt.
 
@@ -98,12 +106,26 @@ Programs that open a folder with the `explore` verb (for example "Show in explor
 | `sidebar.bat -e` | Enable: set the value to `0x18` again |
 | `sidebar.bat -h` | Show help |
 
+# Windows 11
+Untested. QTTabBar 2048 beta 2 predates the tabs of the Windows 11 Explorer, and all changes of this build run inside the QTTabBar tab bar, so they work only where the original QTTabBar does.
+
+- Some updates of Windows 11 24H2 and 25H2 hide Explorer toolbars, and the QTTabBar bar does not load. A community workaround is to turn off these Windows features with [ViVeTool](https://github.com/thebookisclosed/ViVe/releases) in an administrator command prompt and restart. It is unofficial, changes other Windows features too, and results differ between builds:
+
+```
+vivetool /disable /id:57048216
+vivetool /disable /id:57048237
+vivetool /disable /id:58988972
+```
+
+- The Windows tabs and the QTTabBar tabs can both be shown. Hiding the Windows tabs needs a separate tool, for example a Windhawk mod.
+- Window merging is skipped for a window that has more than one Windows tab, so a new Windows tab is never merged away.
+
 # Patching
 `original\QTTabBar.dll` is the unmodified QTTabBar 2048 beta 2 dll. `QTTabBar\` is its decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
-- the `SuperGroups`, `SuperGroupsForm`, `WindowMerger` and `LaunchFilter` types, copied from the compiled source;
+- the `SuperGroups`, `SuperGroupsForm`, `WindowMerger`, `LaunchFilter` and `DialogSizer` types, copied from the compiled source;
 - the group drawing hook in `QTabControl.DrawTab`, the row break, row offset and new tab button hooks in `QTabControl.LayoutTabItems`, inserted into the original code;
-- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard), `QTTabBarClass.AddStartUpTabs` (merging) and `ExplorerProcessCaptor.Execute` (URI launches).
+- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard, file dialogs), `QTTabBarClass.AddStartUpTabs` (merging) and `ExplorerProcessCaptor.Execute` (URI launches).
 
 Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
 

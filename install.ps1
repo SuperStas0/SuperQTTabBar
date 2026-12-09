@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $token = "78a0cde69b47ca25"
-$gac = "C:\Windows\Microsoft.NET\assembly\GAC_MSIL\QTTabBar\v4.0_1.0.0.0__$token\QTTabBar.dll"
+$gac = "$env:windir\Microsoft.NET\assembly\GAC_MSIL\QTTabBar\v4.0_1.0.0.0__$token\QTTabBar.dll"
 $ngen = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\ngen.exe"
 $identity = "QTTabBar, Version=1.0.0.0, Culture=neutral, PublicKeyToken=$token"
 

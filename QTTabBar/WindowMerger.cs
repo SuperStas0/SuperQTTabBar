@@ -28,6 +28,7 @@ namespace QTTabBarLib
                 }
                 new Keeper(manager).start();
                 SuperGroups.attach(tabBar);
+                DialogSizer.start();
             }
             catch (Exception ex)
             {
@@ -49,6 +50,10 @@ namespace QTTabBarLib
                     return false;
                 }
                 if (ownWindows.TryGetValue(manager, out var own) || merging.TryGetValue(manager, out var active))
+                {
+                    return false;
+                }
+                if (hasNativeTabs(manager))
                 {
                     return false;
                 }
@@ -88,6 +93,12 @@ namespace QTTabBarLib
                 }
                 return !(item.HasPath && PathString.IsDefaultPath(item.Path) && Config.Bool(Scts.NoCaptureWinKeyAndE));
             }
+        }
+
+        static bool hasNativeTabs(ExplorerManager manager)
+        {
+            var first = PInvoke.FindWindowEx(manager.ExplorerHandle, IntPtr.Zero, "ShellTabWindowClass", null);
+            return first != IntPtr.Zero && PInvoke.FindWindowEx(manager.ExplorerHandle, first, "ShellTabWindowClass", null) != IntPtr.Zero;
         }
 
         static ExplorerManager findTarget(ExplorerManager self, out int count)

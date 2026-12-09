@@ -13,7 +13,7 @@ class Patcher
     Dictionary<TypeDefinition, TypeDefinition> tmap = new Dictionary<TypeDefinition, TypeDefinition>();
     Dictionary<MethodDefinition, MethodDefinition> mmap = new Dictionary<MethodDefinition, MethodDefinition>();
     Dictionary<FieldDefinition, FieldDefinition> fmap = new Dictionary<FieldDefinition, FieldDefinition>();
-    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger", "QTTabBarLib.LaunchFilter" };
+    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger", "QTTabBarLib.LaunchFilter", "QTTabBarLib.DialogSizer" };
 
     static int Main(string[] args)
     {
@@ -172,7 +172,7 @@ class Patcher
         }
         foreach (var m in s.Methods)
         {
-            if (m.HasGenericParameters || m.HasOverrides || m.HasPInvokeInfo)
+            if (m.HasGenericParameters || m.HasOverrides || m.MethodReturnType.HasMarshalInfo || m.Parameters.Any(x => x.HasMarshalInfo))
             {
                 throw new Exception("unsupported method: " + m.FullName);
             }
@@ -191,6 +191,10 @@ class Patcher
                     np.Constant = p.Constant;
                 }
                 nm.Parameters.Add(np);
+            }
+            if (m.HasPInvokeInfo)
+            {
+                nm.PInvokeInfo = new PInvokeInfo(m.PInvokeInfo.Attributes, m.PInvokeInfo.EntryPoint, moduleReference(m.PInvokeInfo.Module.Name));
             }
             n.Methods.Add(nm);
             mmap[m] = nm;
@@ -232,6 +236,20 @@ class Patcher
             n.Events.Add(ne);
             copyAttributes(e, ne);
         }
+    }
+
+    ModuleReference moduleReference(string name)
+    {
+        foreach (var r in dst.ModuleReferences)
+        {
+            if (string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return r;
+            }
+        }
+        var n = new ModuleReference(name);
+        dst.ModuleReferences.Add(n);
+        return n;
     }
 
     void copyAttributes(ICustomAttributeProvider s, ICustomAttributeProvider d)
