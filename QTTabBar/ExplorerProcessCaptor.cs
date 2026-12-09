@@ -17,6 +17,10 @@ namespace QTTabBarLib
 	{
 		public int Execute(ref SHELLEXECUTEINFO sei)
 		{
+			if (LaunchFilter.skip(ref sei))
+			{
+				return 1;
+			}
 			if (ExplorerProcessCaptor.fEntered)
 			{
 				return 1;

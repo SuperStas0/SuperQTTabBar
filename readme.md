@@ -2,7 +2,7 @@
 
 # QTTabBar
 
-Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard and a navigation pane switch.
+Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
 
 This is not the original project. QTTabBar was written by Quizo and is continued by its maintainers, including the authors of the 2048 build, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
 
@@ -10,6 +10,7 @@ This is not the original project. QTTabBar was written by Quizo and is continued
 - Window merging: Explorer windows opened by other programs become tabs of an existing window.
 - Maximize guard: a maximized window stays maximized when Explorer reuses it.
 - `sidebar.bat`: turns off the forced navigation pane for the `explore` verb.
+- URI launches: `explorer.exe` started with a URI that is not a folder runs normally instead of opening Libraries in a tab.
 
 QTTabBar is GPL-3.0 and this repository contains its code. If the QTTabBar authors or rights holders want the repository removed, contact the repository owner through the GitHub profile and it will be taken down.
 
@@ -78,6 +79,15 @@ An Explorer window opened by another app that bypasses window capture (for examp
 # Maximized windows
 A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal while it is not the active window, or at the moment it becomes the active window. Un-maximizing the active window by hand is not affected.
 
+# URI launches
+With `Capture windows` enabled, the original QTTabBar catches every `explorer.exe` call made through the shell. An argument that is not a folder path, for example `x-cmdpal://settings` used by PowerToys to start Command Palette, becomes a Libraries tab and the call never reaches Explorer. Now a call to `explorer.exe` whose argument is a URI (a scheme of two or more letters followed by `:`) that does not resolve to a folder is passed on to Explorer unchanged.
+
+| Argument | Result |
+| --- | --- |
+| `x-cmdpal:`, `ms-settings:display`, `https://...`, `shell:AppsFolder\<app id>` | Runs normally, the app or page opens |
+| `shell:Downloads`, `shell:::{CLSID}` of a folder | Opened as a tab, as before |
+| Paths, `/select,`, `/root,`, no argument | Opened as a tab, as before |
+
 # Navigation pane
 Programs that open a folder with the `explore` verb (for example "Show in explorer" in Desktop Plus) show the navigation pane even when it is turned off in Explorer. The cause is the registry value `HKCR\Folder\shell\explore\LaunchExplorerFlags` (`0x18`). `sidebar.bat` is included in `QTTabBar.zip` and removes or restores that value. It changes the behavior of every program that uses the verb, applies to folders opened afterwards, and needs an administrator command prompt.
 
@@ -91,9 +101,9 @@ Programs that open a folder with the `explore` verb (for example "Show in explor
 # Patching
 `original\QTTabBar.dll` is the unmodified QTTabBar 2048 beta 2 dll. `QTTabBar\` is its decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
-- the `SuperGroups`, `SuperGroupsForm` and `WindowMerger` types, copied from the compiled source;
+- the `SuperGroups`, `SuperGroupsForm`, `WindowMerger` and `LaunchFilter` types, copied from the compiled source;
 - the group drawing hook in `QTabControl.DrawTab`, the row break, row offset and new tab button hooks in `QTabControl.LayoutTabItems`, inserted into the original code;
-- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard) and `QTTabBarClass.AddStartUpTabs` (merging).
+- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard), `QTTabBarClass.AddStartUpTabs` (merging) and `ExplorerProcessCaptor.Execute` (URI launches).
 
 Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
 

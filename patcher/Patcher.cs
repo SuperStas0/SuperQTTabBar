@@ -13,7 +13,7 @@ class Patcher
     Dictionary<TypeDefinition, TypeDefinition> tmap = new Dictionary<TypeDefinition, TypeDefinition>();
     Dictionary<MethodDefinition, MethodDefinition> mmap = new Dictionary<MethodDefinition, MethodDefinition>();
     Dictionary<FieldDefinition, FieldDefinition> fmap = new Dictionary<FieldDefinition, FieldDefinition>();
-    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger" };
+    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger", "QTTabBarLib.LaunchFilter" };
 
     static int Main(string[] args)
     {
@@ -99,6 +99,7 @@ class Patcher
         patchLayout();
         patchPrologue("QTTabBarLib.QTTabBarClass", "ProcessStartups", "WindowMerger::begin", false);
         patchPrologue("QTTabBarLib.QTTabBarClass", "AddStartUpTabs", "WindowMerger::tryMerge", true);
+        patchPrologue("QTTabBarLib.ExplorerProcessCaptor", "Execute", "LaunchFilter::skip", true);
 
         dst.Attributes &= ~ModuleAttributes.StrongNameSigned;
         var tempPath = outPath + ".tmp";
@@ -650,7 +651,7 @@ class Patcher
                 break;
             }
         }
-        if (call != 1 || si[0].OpCode.Code != Code.Ldarg_0)
+        if (call != 1 || (si[0].OpCode.Code != Code.Ldarg_0 && si[0].OpCode.Code != Code.Ldarg_1))
         {
             throw new Exception("unexpected " + name + " patch shape");
         }
