@@ -148,6 +148,6 @@ Run `build.bat [-c] [-i] [-r] [-n] [-h]`. Flags combine in any order, e.g. `buil
 Build output: `bin\QTTabBar.dll`
 
 # License
-- [GPL-3.0-or-later](LICENSE.md)
-- QTTabBar (GPL-3.0)
+- [GPLv3](LICENSE.md)
+- QTTabBar (GPLv3)
 - Mono.Cecil (MIT)
