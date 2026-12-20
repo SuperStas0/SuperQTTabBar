@@ -216,7 +216,7 @@ namespace QTTabBarLib
 					}
 					else
 					{
-						if (flag || MenuUtility.InMenuLoop)
+						if (flag || FastPath.isMenuOpen())
 						{
 							return 0;
 						}
@@ -5040,7 +5040,7 @@ namespace QTTabBarLib
 
 		protected bool fFirstIDLIsAlreadyOpened;
 
-		protected bool fProcessingStartups = true;
+		protected internal bool fProcessingStartups = true;
 
 		protected bool fUnderStartUpProcess;
 

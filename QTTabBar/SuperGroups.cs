@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -33,6 +34,7 @@ namespace QTTabBarLib
         }
 
         const int groupInterval = 250;
+        const int maxTitles = 64;
         const TextFormatFlags labelFlags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter;
 
         static readonly ConditionalWeakTable<QTabItem, Chip> chips = new ConditionalWeakTable<QTabItem, Chip>();
@@ -43,8 +45,16 @@ namespace QTTabBarLib
         static DateTime lastWrite = DateTime.MinValue;
         static int lastCheck;
         static int version;
-        static string labelKey = string.Empty;
+        static readonly List<Grouper> groupers = new List<Grouper>();
+        static FileSystemWatcher watcher;
+        static volatile bool stale;
+        static int labelVersion = -1;
+        static int labelHeight;
+        static float labelScaling;
         static int labelCached;
+
+        [ThreadStatic]
+        static Dictionary<string, Bitmap> titles;
 
         public static string filePath
         {
@@ -187,6 +197,8 @@ namespace QTTabBarLib
             {
             }
             reload();
+            watch();
+            notify();
         }
 
         static DateTime currentWrite()
@@ -243,8 +255,90 @@ namespace QTTabBarLib
             }
         }
 
+        static void watch()
+        {
+            lock (sync)
+            {
+                if (watcher != null)
+                {
+                    return;
+                }
+                FileSystemWatcher made = null;
+                try
+                {
+                    var folder = Path.GetDirectoryName(filePath);
+                    if (!Directory.Exists(folder))
+                    {
+                        return;
+                    }
+                    made = new FileSystemWatcher(folder, "*.txt");
+                    made.NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size;
+                    made.Changed += onFileChanged;
+                    made.Created += onFileChanged;
+                    made.Deleted += onFileChanged;
+                    made.Renamed += onFileRenamed;
+                    made.Error += onWatchError;
+                    made.EnableRaisingEvents = true;
+                    watcher = made;
+                    stale = true;
+                }
+                catch
+                {
+                    if (made != null)
+                    {
+                        made.Dispose();
+                    }
+                }
+            }
+        }
+
+        static void onFileChanged(object sender, FileSystemEventArgs e)
+        {
+            stale = true;
+            notify();
+        }
+
+        static void onFileRenamed(object sender, RenamedEventArgs e)
+        {
+            stale = true;
+            notify();
+        }
+
+        static void onWatchError(object sender, ErrorEventArgs e)
+        {
+            lock (sync)
+            {
+                watcher = null;
+            }
+            ((FileSystemWatcher)sender).Dispose();
+            watch();
+            notify();
+        }
+
+        static void notify()
+        {
+            Grouper[] all;
+            lock (sync)
+            {
+                all = groupers.ToArray();
+            }
+            foreach (var grouper in all)
+            {
+                grouper.post();
+            }
+        }
+
         static void refresh()
         {
+            if (watcher != null)
+            {
+                if (stale)
+                {
+                    stale = false;
+                    reload();
+                }
+                return;
+            }
             var now = Environment.TickCount;
             if (lastCheck == 0 || now - lastCheck > 1000)
             {
@@ -252,6 +346,7 @@ namespace QTTabBarLib
                 if (currentWrite() != lastWrite)
                 {
                     reload();
+                    notify();
                 }
             }
         }
@@ -358,10 +453,12 @@ namespace QTTabBarLib
         {
             var all = snapshot();
             var height = control.ScaledTabHeight;
-            var key = control.Scaling + "|" + height + "|" + version;
+            var scaling = control.Scaling;
+            int current;
             lock (sync)
             {
-                if (key == labelKey)
+                current = version;
+                if (labelVersion == current && labelHeight == height && labelScaling == scaling)
                 {
                     return labelCached;
                 }
@@ -381,7 +478,9 @@ namespace QTTabBarLib
             width = Math.Min(Math.Max(width + pad * 2, Graphic.ScaleBy(control.Scaling, 48)), Graphic.ScaleBy(control.Scaling, 200));
             lock (sync)
             {
-                labelKey = key;
+                labelVersion = current;
+                labelHeight = height;
+                labelScaling = scaling;
                 labelCached = width;
             }
             return width;
@@ -398,17 +497,22 @@ namespace QTTabBarLib
             {
                 return;
             }
-            var gap = Graphic.ScaleBy(scaling, 2);
-            var area = new Rectangle(bounds.Left - width, bounds.Top, width - gap, bounds.Height);
-            using (var font = labelFont(Graphic.ScaleBy(scaling, Config.TabHeight)))
+            var area = new Rectangle(bounds.Left - width, bounds.Top, width - Graphic.ScaleBy(scaling, 2), bounds.Height);
+            if (area.Width <= 0 || area.Height <= 0)
             {
-                using (var brush = new SolidBrush(back))
-                {
-                    g.FillRectangle(brush, area);
-                }
-                var pad = Graphic.ScaleBy(scaling, 6);
-                drawText(g, title, font, new Rectangle(area.Left + pad, area.Top, area.Width - pad * 2, area.Height), labelFlags);
+                return;
             }
+            var key = "l" + back.ToArgb() + "|" + area.Width + "|" + area.Height + "|" + scaling + "|" + Config.TabHeight + "|" + title;
+            var image = findTitle(key);
+            if (image == null)
+            {
+                var pad = Graphic.ScaleBy(scaling, 6);
+                using (var font = labelFont(Graphic.ScaleBy(scaling, Config.TabHeight)))
+                {
+                    image = makeTitle(key, title, font, back, area.Size, pad);
+                }
+            }
+            g.DrawImage(image, area);
         }
 
         static void drawChip(Graphics g, Rectangle rect, string title, Color back, float scaling)
@@ -417,21 +521,48 @@ namespace QTTabBarLib
             {
                 return;
             }
-            using (var font = new Font("Segoe UI", 7f * scaling, FontStyle.Bold))
+            var limit = rect.Width * 2 / 5;
+            var key = "c" + back.ToArgb() + "|" + limit + "|" + scaling + "|" + title;
+            var image = findTitle(key);
+            if (image == null)
             {
-                var flags = labelFlags;
-                var size = TextRenderer.MeasureText(g, title, font, new Size(int.MaxValue, int.MaxValue), flags);
-                var pad = (int)(3 * scaling);
-                var width = Math.Min(size.Width + pad * 2, rect.Width * 2 / 5);
-                var height = size.Height + 2;
-                var x = rect.Right - width - (int)(22 * scaling);
-                var y = rect.Top + 1;
-                using (var brush = new SolidBrush(back))
+                using (var font = new Font("Segoe UI", 7f * scaling, FontStyle.Bold))
                 {
-                    g.FillRectangle(brush, x, y, width, height);
+                    var size = TextRenderer.MeasureText(g, title, font, new Size(int.MaxValue, int.MaxValue), labelFlags);
+                    var pad = (int)(3 * scaling);
+                    image = makeTitle(key, title, font, back, new Size(Math.Min(size.Width + pad * 2, limit), size.Height + 2), pad);
                 }
-                drawText(g, title, font, new Rectangle(x + pad, y, width - pad * 2, height), flags);
             }
+            g.DrawImage(image, new Rectangle(rect.Right - image.Width - (int)(22 * scaling), rect.Top + 1, image.Width, image.Height));
+        }
+
+        static Bitmap findTitle(string key)
+        {
+            if (titles == null)
+            {
+                titles = new Dictionary<string, Bitmap>();
+            }
+            return titles.TryGetValue(key, out var image) ? image : null;
+        }
+
+        static Bitmap makeTitle(string key, string title, Font font, Color back, Size size, int pad)
+        {
+            if (titles.Count >= maxTitles)
+            {
+                foreach (var old in titles.Values)
+                {
+                    old.Dispose();
+                }
+                titles.Clear();
+            }
+            var image = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppRgb);
+            using (var g = Graphics.FromImage(image))
+            {
+                g.Clear(back);
+                drawText(g, title, font, new Rectangle(pad, 0, size.Width - pad * 2, size.Height), labelFlags);
+            }
+            titles[key] = image;
+            return image;
         }
 
         static string rowKey(QTabItem tab)
@@ -465,6 +596,7 @@ namespace QTTabBarLib
 
         public static void attach(QTTabBarClass tabBar)
         {
+            watch();
             new Grouper(tabBar).start();
         }
 
@@ -474,6 +606,7 @@ namespace QTTabBarLib
             readonly Timer timer = new Timer();
             int seenVersion;
             bool menuHooked;
+            bool closed;
             ToolStripMenuItem menuItem;
             ToolStripSeparatorEx menuSeparator;
 
@@ -487,6 +620,69 @@ namespace QTTabBarLib
                 timer.Interval = groupInterval;
                 timer.Tick += onTick;
                 timer.Start();
+                var control = tabBar.tabControl;
+                control.TabCountChanged += onTabsChanged;
+                control.MultipleTabCountChanged += onTabsChanged;
+                control.Invalidated += onInvalidated;
+                control.Disposed += onDisposed;
+                tabBar.explorerManager.NavigateComplete += onNavigated;
+                lock (sync)
+                {
+                    groupers.Add(this);
+                }
+            }
+
+            public void post()
+            {
+                try
+                {
+                    var control = tabBar.tabControl;
+                    if (control.IsHandleCreated && !control.IsDisposed)
+                    {
+                        control.BeginInvoke(new MethodInvoker(schedule));
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
+
+            void schedule()
+            {
+                if (!closed && !timer.Enabled)
+                {
+                    timer.Start();
+                }
+            }
+
+            void onTabsChanged(object sender, QEventArgs e)
+            {
+                schedule();
+            }
+
+            void onInvalidated(object sender, InvalidateEventArgs e)
+            {
+                schedule();
+            }
+
+            void onNavigated(object sender, ExplorerManagerEventArgs e)
+            {
+                schedule();
+            }
+
+            void onDisposed(object sender, EventArgs e)
+            {
+                close();
+            }
+
+            void close()
+            {
+                closed = true;
+                timer.Dispose();
+                lock (sync)
+                {
+                    groupers.Remove(this);
+                }
             }
 
             void hookMenu()
@@ -527,18 +723,22 @@ namespace QTTabBarLib
                     var control = tabBar.tabControl;
                     if (control == null || control.IsDisposed)
                     {
-                        timer.Dispose();
+                        close();
                         return;
                     }
                     if (Control.MouseButtons != MouseButtons.None)
                     {
                         return;
                     }
+                    if (menuHooked)
+                    {
+                        timer.Stop();
+                    }
                     arrange(control);
                 }
                 catch (Exception ex)
                 {
-                    timer.Dispose();
+                    close();
                     DebugUtil.AppendToCriticalExceptionLog(ex, null);
                 }
             }

@@ -13,7 +13,7 @@ class Patcher
     Dictionary<TypeDefinition, TypeDefinition> tmap = new Dictionary<TypeDefinition, TypeDefinition>();
     Dictionary<MethodDefinition, MethodDefinition> mmap = new Dictionary<MethodDefinition, MethodDefinition>();
     Dictionary<FieldDefinition, FieldDefinition> fmap = new Dictionary<FieldDefinition, FieldDefinition>();
-    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger", "QTTabBarLib.LaunchFilter", "QTTabBarLib.DialogSizer" };
+    static string[] rootNames = new string[] { "QTTabBarLib.SuperGroups", "QTTabBarLib.SuperGroupsForm", "QTTabBarLib.WindowMerger", "QTTabBarLib.LaunchFilter", "QTTabBarLib.DialogSizer", "QTTabBarLib.SessionKeeper", "QTTabBarLib.MaximizeGuard", "QTTabBarLib.FastPath" };
 
     static int Main(string[] args)
     {
@@ -100,6 +100,14 @@ class Patcher
         patchPrologue("QTTabBarLib.QTTabBarClass", "ProcessStartups", "WindowMerger::begin", false);
         patchPrologue("QTTabBarLib.QTTabBarClass", "AddStartUpTabs", "WindowMerger::tryMerge", true);
         patchPrologue("QTTabBarLib.ExplorerProcessCaptor", "Execute", "LaunchFilter::skip", true);
+        redirectCalls("QTTabBarLib.QTTabBarClass", "AddStartUpTabs", "InstanceManager::Count(", "QTTabBarLib.SessionKeeper", "count", 1);
+        redirectCalls("QTTabBarLib.ExplorerManager", "InstallHooks", "PInvoke::SetWindowsHookEx(", "QTTabBarLib.FastPath", "setHook", 4);
+        redirectCalls("QTTabBarLib.QTabControl", "DrawTab", "ImageCollection::get_Item(System.String)", "QTTabBarLib.FastPath", "getIcon", 1);
+        redirectLoads("QTTabBarLib.MenuUtility", "InMenuLoop", "QTTabBarLib.FastPath", "isMenuOpen");
+        findMethod(dst, "QTTabBarLib.QTTabBarClass", "AddStartUpTabs").IsAssembly = true;
+        findField("QTTabBarLib.QTTabBarClass", "fStartUpsSkipped").IsAssembly = true;
+        findField("QTTabBarLib.QTTabBarClass", "fFirstNavigationCompleted").IsAssembly = true;
+        findField("QTTabBarLib.TabBarBase", "fProcessingStartups").IsFamilyOrAssembly = true;
 
         dst.Attributes &= ~ModuleAttributes.StrongNameSigned;
         var tempPath = outPath + ".tmp";
@@ -591,6 +599,77 @@ class Patcher
             throw new Exception("expected one " + type + "::" + name + " but found " + matches.Length);
         }
         return matches[0];
+    }
+
+    FieldDefinition findField(string type, string name)
+    {
+        var matches = dst.GetType(type).Fields.Where(x => x.Name == name).ToArray();
+        if (matches.Length != 1)
+        {
+            throw new Exception("expected one " + type + "::" + name + " but found " + matches.Length);
+        }
+        return matches[0];
+    }
+
+    void redirectCalls(string type, string name, string marker, string newType, string newName, int count)
+    {
+        var target = findMethod(dst, newType, newName);
+        var found = 0;
+        foreach (var i in findMethod(dst, type, name).Body.Instructions)
+        {
+            var called = i.Operand as MethodReference;
+            if (called == null || called.FullName.IndexOf(marker) < 0)
+            {
+                continue;
+            }
+            if ((i.OpCode.Code != Code.Call && i.OpCode.Code != Code.Callvirt) || called.ReturnType.FullName != target.ReturnType.FullName || called.Parameters.Count + (called.HasThis ? 1 : 0) != target.Parameters.Count)
+            {
+                throw new Exception("unexpected call in " + name + ": " + called.FullName);
+            }
+            i.OpCode = OpCodes.Call;
+            i.Operand = target;
+            found++;
+        }
+        if (found != count)
+        {
+            throw new Exception("expected " + count + " calls in " + name + " but found " + found);
+        }
+    }
+
+    void redirectLoads(string type, string name, string newType, string newName)
+    {
+        var field = findField(type, name);
+        var target = findMethod(dst, newType, newName);
+        var found = 0;
+        foreach (var t in dst.GetTypes())
+        {
+            foreach (var m in t.Methods)
+            {
+                if (!m.HasBody)
+                {
+                    continue;
+                }
+                foreach (var i in m.Body.Instructions)
+                {
+                    if (i.Operand != field || i.OpCode.Code == Code.Stsfld)
+                    {
+                        continue;
+                    }
+                    if (i.OpCode.Code != Code.Ldsfld)
+                    {
+                        throw new Exception("unexpected use of " + name + " in " + m.FullName);
+                    }
+                    i.OpCode = OpCodes.Call;
+                    i.Operand = target;
+                    found++;
+                }
+            }
+        }
+        if (found == 0)
+        {
+            throw new Exception("no loads of " + name);
+        }
+        Console.WriteLine("redirected " + found + " loads of " + name);
     }
 
     static OpCode toLong(OpCode c)

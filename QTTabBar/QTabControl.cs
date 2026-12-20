@@ -155,7 +155,7 @@ namespace QTTabBarLib
 						}
 					}
 				}
-				else if (this.fSubFolderMenuVisible || MenuUtility.InMenuLoop || this.fNowTabContextMenuStripShowing)
+				else if (this.fSubFolderMenuVisible || FastPath.isMenuOpen() || this.fNowTabContextMenuStripShowing)
 				{
 					int num3 = (int)((long)m.LParam) & 65535;
 					int num4 = (int)((long)m.LParam) >> 16 & 65535;
@@ -164,7 +164,7 @@ namespace QTTabBarLib
 						int num2;
 						QTabItem tabMouseOn = this.GetTabMouseOn(out num2);
 						this.InvalidateTabsOnMouseMove(tabMouseOn, num2, base.PointToClient(Control.MousePosition));
-						if (!MenuUtility.InMenuLoop)
+						if (!FastPath.isMenuOpen())
 						{
 							this.trackMouseEvent.hwndTrack = base.Handle;
 							this.trackMouseEvent.dwFlags = 2;
@@ -2194,7 +2194,7 @@ namespace QTTabBarLib
 						}
 					}
 				}
-				g.DrawImage(Graphic.ImageList.Images[qtabItem.ImageKey], rectangle.TranslateWorld(rectangleF.Round(), this.IsRightToLeft));
+				g.DrawImage(FastPath.getIcon(Graphic.ImageList.Images, qtabItem.ImageKey), rectangle.TranslateWorld(rectangleF.Round(), this.IsRightToLeft));
 				if (Config.Bool(Scts.TabFolderIconDriveLetter) && !this.fNowAnimating)
 				{
 					string driveLetter = qtabItem.DriveLetter;

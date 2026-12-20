@@ -176,7 +176,7 @@ namespace QTTabBarLib
 			}
 		}
 
-		void AddStartUpTabs()
+		internal void AddStartUpTabs()
 		{
 			if (WindowMerger.tryMerge(this))
 			{
@@ -187,7 +187,7 @@ namespace QTTabBarLib
 			{
 				if (!InstanceManager.NowRestoringWindow)
 				{
-					if (!Config.Bool(Scts.RestoreAlways) && InstanceManager.Count(Toolbar.TabBar) != 1)
+					if (!Config.Bool(Scts.RestoreAlways) && SessionKeeper.count(Toolbar.TabBar) != 1)
 					{
 						this.fStartUpsSkipped = true;
 					}
@@ -1173,7 +1173,7 @@ namespace QTTabBarLib
 					return new IntPtr(1);
 				}
 			}
-			else if (MenuUtility.InMenuLoop)
+			else if (FastPath.isMenuOpen())
 			{
 				try
 				{
@@ -4195,11 +4195,11 @@ namespace QTTabBarLib
 
 		bool fTabSelectingGuard;
 
-		volatile bool fFirstNavigationCompleted;
+		internal volatile bool fFirstNavigationCompleted;
 
 		static volatile bool fEndSessionHandled;
 
-		bool fStartUpsSkipped;
+		internal bool fStartUpsSkipped;
 
 		volatile bool fClosingDW;
 

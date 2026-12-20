@@ -528,7 +528,7 @@ namespace QTTabBarLib
 
 		public override bool PreProcessMessage(ref Message msg)
 		{
-			if (msg.Msg == 256 && this.ThumbnailOwnerHandle != IntPtr.Zero && PreviewTip.IsFullScreen && (!MenuUtility.InMenuLoop || !QEnvironment.MultiMonitor))
+			if (msg.Msg == 256 && this.ThumbnailOwnerHandle != IntPtr.Zero && PreviewTip.IsFullScreen && (!FastPath.isMenuOpen() || !QEnvironment.MultiMonitor))
 			{
 				bool fRepeat = ((int)((long)msg.LParam) & 1073741824) != 0;
 				int key;
@@ -708,7 +708,7 @@ namespace QTTabBarLib
 				this.CopyCurrentPath(30);
 				return true;
 			}
-			if (this.ThumbnailOwnerHandle != IntPtr.Zero && !base.CurrentlyRenaming && !MenuUtility.InMenuLoop)
+			if (this.ThumbnailOwnerHandle != IntPtr.Zero && !base.CurrentlyRenaming && !FastPath.isMenuOpen())
 			{
 				int key = (int)keyData;
 				if (keyData == Keys.ProcessKey)

@@ -57,7 +57,7 @@ namespace QTTabBarLib
 		{
 			get
 			{
-				return MenuUtility.InMenuLoop || MenuUtility.InMenuMode;
+				return FastPath.isMenuOpen() || MenuUtility.InMenuMode;
 			}
 		}
 

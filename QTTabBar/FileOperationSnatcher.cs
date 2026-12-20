@@ -57,7 +57,7 @@ namespace QTTabBarLib
 				}
 				return false;
 				IL_B6:
-				if (!MenuUtility.InMenuLoop && view.ListViewHandle == PInvoke.GetFocus())
+				if (!FastPath.isMenuOpen() && view.ListViewHandle == PInvoke.GetFocus())
 				{
 					if (keys == (Keys)131158)
 					{

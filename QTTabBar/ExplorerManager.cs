@@ -1045,13 +1045,13 @@ namespace QTTabBarLib
 			this.hwndBreadcrumbParent = WindowUtil.GetBreadcrumbParent(this.hwndExplorer);
 			this.hwndBreadcrumbToolbarWindow = PInvoke.FindWindowEx(this.hwndBreadcrumbParent, IntPtr.Zero, null, null);
 			this.hookProc_Key = new HookProc(this.KeyboardProc);
-			this.hHook_Key = PInvoke.SetWindowsHookEx(2, this.hookProc_Key, IntPtr.Zero, this.ThreadID);
+			this.hHook_Key = FastPath.setHook(2, this.hookProc_Key, IntPtr.Zero, this.ThreadID);
 			this.hookProc_Mouse = new HookProc(this.MouseProc);
-			this.hHook_Mouse = PInvoke.SetWindowsHookEx(7, this.hookProc_Mouse, IntPtr.Zero, this.ThreadID);
+			this.hHook_Mouse = FastPath.setHook(7, this.hookProc_Mouse, IntPtr.Zero, this.ThreadID);
 			this.hookProc_GetMsg = new HookProc(this.GetMsgProc);
-			this.hHook_GetMsg = PInvoke.SetWindowsHookEx(3, this.hookProc_GetMsg, IntPtr.Zero, this.ThreadID);
+			this.hHook_GetMsg = FastPath.setHook(3, this.hookProc_GetMsg, IntPtr.Zero, this.ThreadID);
 			this.hookProc_CallWndProc = new HookProc(this.CallWndProc);
-			this.hHook_CallWndProc = PInvoke.SetWindowsHookEx(4, this.hookProc_CallWndProc, IntPtr.Zero, this.ThreadID);
+			this.hHook_CallWndProc = FastPath.setHook(4, this.hookProc_CallWndProc, IntPtr.Zero, this.ThreadID);
 		}
 
 		IntPtr KeyboardProc(int nCode, IntPtr wParam, IntPtr lParam)
@@ -1156,7 +1156,7 @@ namespace QTTabBarLib
 						this.fSuppressRightButtonUp = false;
 						return new IntPtr(1);
 					}
-					if (QEnvironment.IsWindows7 && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode && WindowUtil.MouseCursorIsInFolderBand(this.hwndShellTab, this.hwndListView, this.Toolbars))
+					if (QEnvironment.IsWindows7 && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode && WindowUtil.MouseCursorIsInFolderBand(this.hwndShellTab, this.hwndListView, this.Toolbars))
 					{
 						this.OnFolderBandRightClick();
 					}
@@ -1181,7 +1181,7 @@ namespace QTTabBarLib
 				}
 				else
 				{
-					if (256 <= ptr->message && ptr->message <= 265 && !MenuUtility.InMenuLoop && this.fileRenameDialog != null && this.fileRenameDialog.IsHandleCreated && this.fileRenameDialog.Handle == PInvoke.GetForegroundWindow())
+					if (256 <= ptr->message && ptr->message <= 265 && !FastPath.isMenuOpen() && this.fileRenameDialog != null && this.fileRenameDialog.IsHandleCreated && this.fileRenameDialog.Handle == PInvoke.GetForegroundWindow())
 					{
 						Message message = ptr->ToMessage();
 						if (this.fileRenameDialog.PreProcessControlMessage(ref message) == PreProcessControlState.MessageProcessed)
@@ -1318,7 +1318,7 @@ namespace QTTabBarLib
 		{
 			Keys modifierKeys = Control.ModifierKeys;
 			int num = rawKey | (int)modifierKeys;
-			if (!MenuUtility.InMenuLoop && PreviewTip.IsFullScreen && PreviewTip.IsVisible)
+			if (!FastPath.isMenuOpen() && PreviewTip.IsFullScreen && PreviewTip.IsVisible)
 			{
 				switch (PreviewTip.HandleFullScreenPreviewKeys(num, fRepeat, false))
 				{
@@ -1354,7 +1354,7 @@ namespace QTTabBarLib
 							{
 								this.NotifyBrowserRefresh(false);
 							}
-							else if (!MenuUtility.InMenuLoop && this.IsNavigationWindowHasFocus(out navigationPane))
+							else if (!FastPath.isMenuOpen() && this.IsNavigationWindowHasFocus(out navigationPane))
 							{
 								if (this.OnFolderTreeEnterKeyDown(navigationPane))
 								{
@@ -1727,7 +1727,7 @@ namespace QTTabBarLib
 					TargetView focusedTargetView2 = this.GetFocusedTargetView(false);
 					if (focusedTargetView2 == TargetView.Second || focusedTargetView2 == TargetView.Third || (focusedTargetView2 == TargetView.Default && this.View.VistaLayout && this.View.ViewMode == FOLDERVIEWMODE.FVM_DETAILS))
 					{
-						if (!fRepeat && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode)
+						if (!fRepeat && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode)
 						{
 							this.InvokeCommand(BarCommand.CreateNewFolder, focusedTargetView2);
 						}
@@ -2559,13 +2559,13 @@ namespace QTTabBarLib
 					}
 					return true;
 				case 51:
-					if (!fRepeat && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode)
+					if (!fRepeat && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode)
 					{
 						this.InvokeCommand(BarCommand.CreateNewFolder, TargetView.Default);
 					}
 					return true;
 				case 52:
-					if (!fRepeat && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode)
+					if (!fRepeat && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode)
 					{
 						this.InvokeCommand(BarCommand.CreateNewTxtFile, TargetView.Default);
 					}
@@ -3221,13 +3221,13 @@ namespace QTTabBarLib
 				}
 				return true;
 			case 51:
-				if (!fRepeat && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode)
+				if (!fRepeat && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode)
 				{
 					this.InvokeCommand(BarCommand.CreateNewFolder, targetView);
 				}
 				return true;
 			case 52:
-				if (!fRepeat && !MenuUtility.InMenuLoop && !MenuUtility.InMenuMode)
+				if (!fRepeat && !FastPath.isMenuOpen() && !MenuUtility.InMenuMode)
 				{
 					this.InvokeCommand(BarCommand.CreateNewTxtFile, targetView);
 				}
@@ -3766,7 +3766,7 @@ namespace QTTabBarLib
 
 		unsafe bool DispatchKeyToExtraViews(MSG* msg)
 		{
-			if (!MenuUtility.InMenuLoop && 256 <= msg->message && msg->message <= 265)
+			if (!FastPath.isMenuOpen() && 256 <= msg->message && msg->message <= 265)
 			{
 				if (this.Toolbars.IsSecondViewBarTabAvailable && this.Toolbars.SecondViewBar.ActiveTab.View.ProcessViewKey(msg))
 				{
@@ -5410,7 +5410,7 @@ namespace QTTabBarLib
 			case 519:
 			case 520:
 			{
-				if (MenuUtility.InMenuLoop)
+				if (FastPath.isMenuOpen())
 				{
 					return;
 				}

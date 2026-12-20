@@ -218,7 +218,7 @@ namespace QTTabBarLib
 				{
 					if (msg == 123)
 					{
-						if (MenuUtility.InMenuMode || MenuUtility.InMenuLoop)
+						if (MenuUtility.InMenuMode || FastPath.isMenuOpen())
 						{
 							return;
 						}

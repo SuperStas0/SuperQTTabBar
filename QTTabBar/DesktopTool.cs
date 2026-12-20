@@ -846,7 +846,7 @@ namespace QTTabBarLib
 			{
 				QTTabBarLib.Interop.MSG* ptr = (QTTabBarLib.Interop.MSG*)((void*)lParam);
 				QTTabBarLib.Interop.MSG msg = *ptr;
-				if (256 <= ptr->message && ptr->message <= 265 && !MenuUtility.InMenuLoop && this.fileRenameDialog != null && this.fileRenameDialog.IsHandleCreated && this.fileRenameDialog.Handle == QTTabBarLib.Interop.PInvoke.GetForegroundWindow())
+				if (256 <= ptr->message && ptr->message <= 265 && !FastPath.isMenuOpen() && this.fileRenameDialog != null && this.fileRenameDialog.IsHandleCreated && this.fileRenameDialog.Handle == QTTabBarLib.Interop.PInvoke.GetForegroundWindow())
 				{
 					Message message = msg.ToMessage();
 					if (this.fileRenameDialog.PreProcessControlMessage(ref message) == PreProcessControlState.MessageProcessed)
@@ -1098,7 +1098,7 @@ namespace QTTabBarLib
 		{
 			Keys modifierKeys = Control.ModifierKeys;
 			int num = rawKey | (int)modifierKeys;
-			if (!MenuUtility.InMenuLoop && PreviewTip.IsFullScreen && PreviewTip.IsVisible)
+			if (!FastPath.isMenuOpen() && PreviewTip.IsFullScreen && PreviewTip.IsVisible)
 			{
 				switch (PreviewTip.HandleFullScreenPreviewKeys(num, fRepeat, true))
 				{
@@ -1461,7 +1461,7 @@ namespace QTTabBarLib
 						}
 						break;
 					}
-					if (fRepeat || MenuUtility.InMenuLoop || MenuUtility.InMenuMode)
+					if (fRepeat || FastPath.isMenuOpen() || MenuUtility.InMenuMode)
 					{
 						return true;
 					}

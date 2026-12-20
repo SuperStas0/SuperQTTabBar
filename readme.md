@@ -2,12 +2,13 @@
 
 # QTTabBar
 
-Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, a maximize guard, maximized file dialogs, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
+Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, continuous tab saving, a maximize guard, maximized file dialogs, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
 
 This is not the original project. QTTabBar was written by Quizo and is continued by its maintainers, including the authors of the 2048 build, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
 
 - Super groups: folder based tab groups with titles, colors, ordering and optional own rows, with an editor window.
 - Window merging: Explorer windows opened by other programs become tabs of an existing window.
+- Tab saving: open tabs are saved while Explorer runs, not only when it closes.
 - Maximize guard: a maximized window stays maximized when Explorer reuses it.
 - File dialogs: open, save and folder dialogs of other programs open maximized.
 - `sidebar.bat`: turns off the forced navigation pane for the `explore` verb.
@@ -68,14 +69,26 @@ An Explorer window opened by another app that bypasses window capture (for examp
 1. The new window is detected on startup: it has one tab and was not opened by QTTabBar.
 2. The other window is brought to the front and the new window is hidden.
 3. The folder and selected item of the new window are opened as a tab in the other window.
-4. The other window's tabs are saved, so they are restored on the next start.
-5. The new window is closed without saving.
+4. The new window is closed without saving.
 
 - Needs `Capture windows` enabled (Options > Window > Capturing), see Installation.
 - Not merged when `Ctrl` is held while the window opens, when no other window exists, and for excluded or rooted folders.
-- A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process. In that case the target's tabs are saved when it closes, not at merge time.
+- A window opened in a separate `explorer.exe` process (for example `explorer .` from a console or "Open file location" in the Start menu) is merged into a window of another process.
 - The new window stays visible until its first navigation completes, then it is hidden.
-- If the merge fails, the new window is shown again and keeps working as a normal window.
+- If the merge fails, the new window is shown again, restores its startup tabs and keeps working as a normal window.
+
+# Tab saving
+The tabs of every window are saved within a second of a change: opened, closed, moved, locked or navigated to another folder. The next start restores them when the QTTabBar option for restoring tabs is on.
+
+| Explorer ends by | Restored tabs |
+| --- | --- |
+| Closing the last window | Tabs of that window |
+| Crash, kill, restart of Explorer, sign-out or shutdown | Tabs of all windows that were open |
+| Closing without saving (QTTabBar command) | Tabs saved before |
+
+- A window whose last tab was closed saves the tabs it had before that.
+- A window closed while it is still starting does not replace the saved tabs.
+- Only the main tab bar is covered. The tab bars of the extra views are saved by the original code when the window closes.
 
 # Maximized windows
 A maximized Explorer window stays maximized when a program activates it and Explorer un-maximizes it, for example when Explorer reuses the window for an already open folder. A window is maximized again when it goes from maximized to normal while it is not the active window, or at the moment it becomes the active window. Un-maximizing the active window by hand is not affected.
@@ -123,11 +136,12 @@ vivetool /disable /id:58988972
 # Patching
 `original\QTTabBar.dll` is the unmodified QTTabBar 2048 beta 2 dll. `QTTabBar\` is its decompiled source, used to write and compile the patch. The dll compiled from it is not shipped, because it lost the first click after switching to Explorer. `patcher\` (Mono.Cecil) takes `original\QTTabBar.dll` and adds only:
 
-- the `SuperGroups`, `SuperGroupsForm`, `WindowMerger`, `LaunchFilter` and `DialogSizer` types, copied from the compiled source;
+- the `SuperGroups`, `SuperGroupsForm`, `WindowMerger`, `LaunchFilter`, `DialogSizer`, `SessionKeeper`, `MaximizeGuard` and `FastPath` types, copied from the compiled source;
 - the group drawing hook in `QTabControl.DrawTab`, the row break, row offset and new tab button hooks in `QTabControl.LayoutTabItems`, inserted into the original code;
-- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, maximize guard, file dialogs), `QTTabBarClass.AddStartUpTabs` (merging) and `ExplorerProcessCaptor.Execute` (URI launches).
+- the hooks at the start of `QTTabBarClass.ProcessStartups` (group ordering, tab saving, maximize guard, file dialogs), `QTTabBarClass.AddStartUpTabs` (merging) and `ExplorerProcessCaptor.Execute` (URI launches);
+- replaced calls: the window count in `QTTabBarClass.AddStartUpTabs`, the hook setup in `ExplorerManager.InstallHooks` (no `WH_CALLWNDPROC` hook unless folder tree colors are on), the tab icon lookup in `QTabControl.DrawTab` (cached) and every read of `MenuUtility.InMenuLoop` (asks Windows instead).
 
-Every other method keeps the original IL. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
+Every other method keeps the original IL. Four members used by the added types are made internal. The patcher stops with an error if the original dll does not match what it expects. `QTTabBar\QTTabBar.pub` is the original public key (token `78a0cde69b47ca25`) used to delay-sign the compiled source.
 
 # Building
 Requirements:

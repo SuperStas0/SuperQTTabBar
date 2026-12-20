@@ -761,7 +761,7 @@ namespace QTTabBarLib
 			{
 				if (msg == 123)
 				{
-					if (!MenuUtility.InMenuLoop)
+					if (!FastPath.isMenuOpen())
 					{
 						Point point = MCR.GET_POINT_LPARAM(m.LParam);
 						if (this.HitTest(point))
