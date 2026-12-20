@@ -2,7 +2,7 @@
 
 # QTTabBar
 
-Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, continuous tab saving, a maximize guard, maximized file dialogs, a navigation pane switch and a fix for URIs passed to `explorer.exe`.
+Modified build of QTTabBar 2048 beta 2: super groups, merging of externally opened Explorer windows, continuous tab saving, a maximize guard, maximized file dialogs, a navigation pane switch, no folder type detection and a fix for URIs passed to `explorer.exe`.
 
 This is not the original project. QTTabBar was written by Quizo and is continued by its maintainers, including the authors of the 2048 build, and all credit for QTTabBar goes to them. This repository only adds the changes below. The rest of QTTabBar is the original code and binary, and the repository is not affiliated with its authors.
 
@@ -12,6 +12,7 @@ This is not the original project. QTTabBar was written by Quizo and is continued
 - Maximize guard: a maximized window stays maximized when Explorer reuses it.
 - File dialogs: open, save and folder dialogs of other programs open maximized.
 - `sidebar.bat`: turns off the forced navigation pane for the `explore` verb.
+- Folder types: Explorer no longer detects folder types, folders use the general items view.
 - URI launches: `explorer.exe` started with a URI that is not a folder runs normally instead of opening Libraries in a tab.
 
 QTTabBar is GPL-3.0 and this repository contains its code. If the QTTabBar authors or rights holders want the repository removed, contact the repository owner through the GitHub profile and it will be taken down.
@@ -22,7 +23,7 @@ Requirements:
 - QTTabBar 2048 beta 2 installed
 
 1. Download `QTTabBar.zip` from releases and extract it.
-2. Run `install.bat`. It asks for administrator rights, restarts Explorer, replaces `QTTabBar.dll` in the GAC, regenerates the native image and prints the hashes of both files.
+2. Run `install.bat`. It asks for administrator rights, restarts Explorer, turns off folder type detection, replaces `QTTabBar.dll` in the GAC, regenerates the native image and prints the hashes of both files.
 3. In QTTabBar, enable tabs and set Options > Tabs > `Multi-rows` to `Multi-rows`. Do not use `Multi-rows, active tab in the bottom row`: the own rows of super groups and the new tab button fit only work with `Multi-rows`.
 4. For window merging, enable `Capture windows` in Options > Window > Capturing.
 
@@ -118,6 +119,18 @@ Programs that open a folder with the `explore` verb (for example "Show in explor
 | `sidebar.bat -d` | Disable: delete the value, the pane follows the Explorer setting |
 | `sidebar.bat -e` | Enable: set the value to `0x18` again |
 | `sidebar.bat -h` | Show help |
+
+# Folder types
+Explorer detects the type of a folder from its content (music, pictures, videos, documents) and selects the columns and layout by it. Columns such as `Title` or `Date taken` are read from every file, which slows down folders with many media files. `install.ps1` sets the registry value `FolderType` to `NotSpecified` for the current user, so these folders open with the general items view.
+
+- Applies to folders detected before too. Saved views are not deleted.
+- A type set by hand in the folder properties (`Customize` tab) is kept.
+
+To turn detection on again, delete the value and restart Explorer. The next install sets it again:
+
+```
+reg delete "HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" /v FolderType /f
+```
 
 # Windows 11
 Untested. QTTabBar 2048 beta 2 predates the tabs of the Windows 11 Explorer, and all changes of this build run inside the QTTabBar tab bar, so they work only where the original QTTabBar does.
